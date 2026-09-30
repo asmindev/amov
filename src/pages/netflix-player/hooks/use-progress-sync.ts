@@ -20,6 +20,9 @@ interface UseProgressSyncOpts {
   intervalSeconds?: number
   title?: string
   originalTitle?: string
+  /** TV only — stored so resume only applies to the same episode */
+  season?: number
+  episode?: number
 }
 
 function loadAll(): Record<string, WatchProgress> {
@@ -56,6 +59,8 @@ export function useProgressSync({
   intervalSeconds = 5,
   title,
   originalTitle,
+  season,
+  episode,
 }: UseProgressSyncOpts) {
   // Subscribe to the two primitives the effect depends on (primitive
   // snapshots keep Object.is comparison working — a fresh object per
@@ -77,7 +82,7 @@ export function useProgressSync({
       // Flush final position on pause — read video directly, not the ref (may be stale)
       const v = videoRef.current
       const ts = v && v.paused ? v.currentTime : lastSavedRef.current
-      if (ts > 30) {
+      if (ts > 30 && duration > 0) {
         const all = loadAll()
         const key = `${mediaType}_${movieId}`
         all[key] = {
@@ -88,6 +93,8 @@ export function useProgressSync({
           duration,
           title,
           originalTitle,
+          season: mediaType === "tv" ? season : undefined,
+          episode: mediaType === "tv" ? episode : undefined,
           updatedAt: Date.now(),
         }
         saveAll(all)
@@ -116,6 +123,8 @@ export function useProgressSync({
         duration,
         title,
         originalTitle,
+        season: mediaType === "tv" ? season : undefined,
+        episode: mediaType === "tv" ? episode : undefined,
         updatedAt: Date.now(),
       }
       saveAll(all)
@@ -127,5 +136,16 @@ export function useProgressSync({
         saveTimerRef.current = null
       }
     }
-  }, [playing, duration, mediaType, movieId, videoRef, intervalSeconds])
+  }, [
+    playing,
+    duration,
+    mediaType,
+    movieId,
+    videoRef,
+    intervalSeconds,
+    season,
+    episode,
+    title,
+    originalTitle,
+  ])
 }

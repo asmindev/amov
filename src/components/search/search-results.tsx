@@ -10,11 +10,7 @@ interface SearchResultsProps {
   onClose: () => void
 }
 
-export function SearchResults({
-  results,
-  query,
-  onClose,
-}: SearchResultsProps) {
+export function SearchResults({ results, query, onClose }: SearchResultsProps) {
   const navigate = useNavigate()
 
   if (results.length === 0) {

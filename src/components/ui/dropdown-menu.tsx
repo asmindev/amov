@@ -121,7 +121,9 @@ function DropdownMenuSubTrigger({
       {...props}
     >
       {children}
-      <span className="material-symbols-outlined !text-[16px] ml-auto">chevron_right</span>
+      <span className="material-symbols-outlined ml-auto !text-[16px]">
+        chevron_right
+      </span>
     </MenuPrimitive.SubmenuTrigger>
   )
 }
@@ -175,7 +177,7 @@ function DropdownMenuCheckboxItem({
         data-slot="dropdown-menu-checkbox-item-indicator"
       >
         <MenuPrimitive.CheckboxItemIndicator>
-          <span className="material-symbols-outlined !text-[16px] ">check</span>
+          <span className="material-symbols-outlined !text-[16px]">check</span>
         </MenuPrimitive.CheckboxItemIndicator>
       </span>
       {children}
@@ -215,7 +217,7 @@ function DropdownMenuRadioItem({
         data-slot="dropdown-menu-radio-item-indicator"
       >
         <MenuPrimitive.RadioItemIndicator>
-          <span className="material-symbols-outlined !text-[16px] ">check</span>
+          <span className="material-symbols-outlined !text-[16px]">check</span>
         </MenuPrimitive.RadioItemIndicator>
       </span>
       {children}

@@ -75,7 +75,9 @@ function DialogContent({
               />
             }
           >
-            <span className="material-symbols-outlined !text-[16px] ">close</span>
+            <span className="material-symbols-outlined !text-[16px]">
+              close
+            </span>
             <span className="sr-only">Close</span>
           </DialogPrimitive.Close>
         )}

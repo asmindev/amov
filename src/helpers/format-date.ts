@@ -1,7 +1,11 @@
 export function formatDate(dateString: string): string {
   if (!dateString) return "N/A"
   const date = new Date(dateString)
-  return date.toLocaleDateString("en-US", {
+  const locale =
+    typeof window !== "undefined"
+      ? localStorage.getItem("app-language") || "id-ID"
+      : "id-ID"
+  return date.toLocaleDateString(locale, {
     year: "numeric",
     month: "long",
     day: "numeric",

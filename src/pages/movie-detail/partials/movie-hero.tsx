@@ -43,6 +43,8 @@ interface MovieHeroProps {
   savedProgress: {
     timestamp: number
     duration: number
+    season?: number
+    episode?: number
   } | null
 }
 
@@ -120,7 +122,9 @@ export function MovieHero({ movie, savedProgress }: MovieHeroProps) {
         >
           <div className="mb-1.5 flex items-center justify-between text-xs text-white/60">
             <span className="flex items-center gap-1.5">
-              <span className="material-symbols-outlined !text-[12px] text-primary">history</span>
+              <span className="material-symbols-outlined !text-[12px] text-primary">
+                history
+              </span>
               Continue watching
             </span>
             <span className="font-mono">
@@ -144,7 +148,9 @@ export function MovieHero({ movie, savedProgress }: MovieHeroProps) {
             onClick={() => clearWatchProgress(mediaType, movie.id)}
             className="mt-1.5 flex items-center gap-1 text-xs text-white/40 transition-colors hover:text-white/70"
           >
-            <span className="material-symbols-outlined !text-[12px] ">replay</span>
+            <span className="material-symbols-outlined !text-[12px]">
+              replay
+            </span>
             Start from beginning
           </button>
         </motion.div>
@@ -154,6 +160,14 @@ export function MovieHero({ movie, savedProgress }: MovieHeroProps) {
         <Link
           to="/$type/$id/netflix"
           params={{ type: mediaType, id: movie.id.toString() }}
+          search={
+            mediaType === "tv" && savedProgress?.season != null
+              ? {
+                  season: savedProgress.season,
+                  episode: savedProgress.episode ?? 1,
+                }
+              : undefined
+          }
           className="flex items-center gap-1.5 rounded-none bg-primary px-5 py-3 text-sm font-bold text-white shadow-lg transition-all hover:scale-105 hover:bg-gray-200 active:scale-95 md:gap-2 md:px-8 md:py-3.5 md:text-base"
         >
           <span className="material-symbols-outlined fill text-xl md:text-2xl!">
@@ -186,9 +200,11 @@ export function MovieHero({ movie, savedProgress }: MovieHeroProps) {
           )}
         >
           {inList ? (
-            <span className="material-symbols-outlined !text-[16px] ">check</span>
+            <span className="material-symbols-outlined !text-[16px]">
+              check
+            </span>
           ) : (
-            <span className="material-symbols-outlined !text-[16px] ">add</span>
+            <span className="material-symbols-outlined !text-[16px]">add</span>
           )}
           {inList ? "In Watchlist" : "Add to Watchlist"}
         </Button>

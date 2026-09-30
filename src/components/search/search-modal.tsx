@@ -78,7 +78,9 @@ export function SearchModal({ open, onOpenChange }: SearchModalProps) {
                 <CommandGroup
                   heading={
                     <span className="flex items-center gap-2">
-                      <span className="material-symbols-outlined !text-[14px] text-primary">trending_up</span>
+                      <span className="material-symbols-outlined !text-[14px] text-primary">
+                        trending_up
+                      </span>
                       Trending
                     </span>
                   }
@@ -116,7 +118,9 @@ export function SearchModal({ open, onOpenChange }: SearchModalProps) {
                 }}
               >
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-                  <span className="material-symbols-outlined !text-[16px] text-primary">search</span>
+                  <span className="material-symbols-outlined !text-[16px] text-primary">
+                    search
+                  </span>
                 </div>
                 <div className="min-w-0 flex-1">
                   <span className="text-sm text-muted-foreground">
@@ -127,7 +131,9 @@ export function SearchModal({ open, onOpenChange }: SearchModalProps) {
                     in Discover
                   </span>
                 </div>
-                <span className="material-symbols-outlined !text-[16px] shrink-0 text-muted-foreground transition-transform group-aria-selected:translate-x-0.5 group-aria-selected:text-primary">arrow_forward</span>
+                <span className="material-symbols-outlined shrink-0 !text-[16px] text-muted-foreground transition-transform group-aria-selected:translate-x-0.5 group-aria-selected:text-primary">
+                  arrow_forward
+                </span>
               </CommandItem>
 
               {isFetching ? (
@@ -177,7 +183,9 @@ function SearchHistory({ onSelect }: { onSelect: (query: string) => void }) {
       <CommandGroup
         heading={
           <span className="flex items-center gap-2">
-            <span className="material-symbols-outlined !text-[14px] text-muted-foreground">history</span>
+            <span className="material-symbols-outlined !text-[14px] text-muted-foreground">
+              history
+            </span>
             Recent searches
           </span>
         }
@@ -189,7 +197,9 @@ function SearchHistory({ onSelect }: { onSelect: (query: string) => void }) {
             className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-white/70 aria-selected:bg-white/5"
             onSelect={() => onSelect(h)}
           >
-            <span className="material-symbols-outlined !text-[14px] text-muted-foreground">history</span>
+            <span className="material-symbols-outlined !text-[14px] text-muted-foreground">
+              history
+            </span>
             <span>{h}</span>
           </CommandItem>
         ))}

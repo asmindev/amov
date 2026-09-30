@@ -55,10 +55,11 @@ export function SubtitlesSettingsSection({
         </h3>
       )}
 
-
       {/* Search */}
       <div className="relative mb-2">
-        <span className="material-symbols-outlined !text-[14px] pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-muted-foreground">search</span>
+        <span className="material-symbols-outlined pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 !text-[14px] text-muted-foreground">
+          search
+        </span>
         <input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
@@ -70,13 +71,15 @@ export function SubtitlesSettingsSection({
             onClick={() => setSearch("")}
             className="absolute top-1/2 right-2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
           >
-            <span className="material-symbols-outlined !text-[14px] ">close</span>
+            <span className="material-symbols-outlined !text-[14px]">
+              close
+            </span>
           </button>
         )}
       </div>
 
       {/* Subtitle list */}
-      <div className="settings-scroll min-h-0 max-h-[60vh] flex-1 space-y-0.5 overflow-y-auto overflow-x-hidden rounded-lg border border-border bg-white/[0.02] p-1">
+      <div className="settings-scroll max-h-[60vh] min-h-0 flex-1 space-y-0.5 overflow-x-hidden overflow-y-auto rounded-lg border border-border bg-white/[0.02] p-1">
         {/* Off button */}
         <button
           onClick={() => setSelectedSub(null)}
@@ -87,14 +90,18 @@ export function SubtitlesSettingsSection({
           }`}
         >
           <span>Off</span>
-          {!selectedSub && <span className="material-symbols-outlined !text-[14px] text-primary">check</span>}
+          {!selectedSub && (
+            <span className="material-symbols-outlined !text-[14px] text-primary">
+              check
+            </span>
+          )}
         </button>
 
         {/* Provider Subtitles Section */}
         {hasProviderSubtitles && (
           <div className="mt-2">
             <div className="mb-1 flex items-center gap-2 px-3 py-1">
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60">
+              <span className="text-[10px] font-semibold tracking-wider text-muted-foreground/60 uppercase">
                 Provider
               </span>
               <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] text-muted-foreground">
@@ -124,7 +131,9 @@ export function SubtitlesSettingsSection({
                       </span>
                     )}
                     {isActive && !subError && (
-                      <span className="material-symbols-outlined !text-[14px] text-primary">check</span>
+                      <span className="material-symbols-outlined !text-[14px] text-primary">
+                        check
+                      </span>
                     )}
                   </span>
                 </button>
@@ -142,7 +151,7 @@ export function SubtitlesSettingsSection({
         {filtered.length > 0 && (
           <div>
             <div className="mb-1 flex items-center gap-2 px-3 py-1">
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60">
+              <span className="text-[10px] font-semibold tracking-wider text-muted-foreground/60 uppercase">
                 External (Wyzie)
               </span>
               <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] text-muted-foreground">
@@ -164,15 +173,13 @@ export function SubtitlesSettingsSection({
         )}
 
         {/* Empty state */}
-        {filtered.length === 0 &&
-          !hasProviderSubtitles &&
-          !isFetchingWyzie && (
-            <div className="py-6 text-center text-xs text-muted-foreground">
-              {search
-                ? `No languages match "${search}"`
-                : "No subtitles available. Click Fetch External to load."}
-            </div>
-          )}
+        {filtered.length === 0 && !hasProviderSubtitles && !isFetchingWyzie && (
+          <div className="py-6 text-center text-xs text-muted-foreground">
+            {search
+              ? `No languages match "${search}"`
+              : "No subtitles available. Click Fetch External to load."}
+          </div>
+        )}
       </div>
 
       {/* Fetch Buttons */}
@@ -258,9 +265,13 @@ function LanguageGroup({
             {count}
           </span>
         </div>
-        <span className={`material-symbols-outlined !text-[14px] transition-transform duration-200 ${
+        <span
+          className={`material-symbols-outlined !text-[14px] transition-transform duration-200 ${
             isExpanded ? "rotate-180" : ""
-          }`}>expand_more</span>
+          }`}
+        >
+          expand_more
+        </span>
       </button>
 
       {/* Expanded subtitles */}
@@ -307,7 +318,9 @@ function LanguageGroup({
                     </span>
                   )}
                   {isActive && !subError && (
-                    <span className="material-symbols-outlined !text-[14px] text-primary">check</span>
+                    <span className="material-symbols-outlined !text-[14px] text-primary">
+                      check
+                    </span>
                   )}
                 </span>
               </button>

@@ -78,7 +78,9 @@ function CommandInput({
           {...props}
         />
         <InputGroupAddon>
-          <span className="material-symbols-outlined !text-[16px] shrink-0 opacity-50">search</span>
+          <span className="material-symbols-outlined shrink-0 !text-[16px] opacity-50">
+            search
+          </span>
         </InputGroupAddon>
       </InputGroup>
     </div>
@@ -158,7 +160,9 @@ function CommandItem({
       {...props}
     >
       {children}
-      <span className="material-symbols-outlined !text-[16px] ml-auto opacity-0 group-has-data-[slot=command-shortcut]/command-item:hidden group-data-[checked=true]/command-item:opacity-100">check</span>
+      <span className="material-symbols-outlined ml-auto !text-[16px] opacity-0 group-has-data-[slot=command-shortcut]/command-item:hidden group-data-[checked=true]/command-item:opacity-100">
+        check
+      </span>
     </CommandPrimitive.Item>
   )
 }

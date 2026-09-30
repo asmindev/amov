@@ -117,6 +117,16 @@ export function playbackReducer(
       return { ...state, uiVisible: action.visible }
     case "SET_MOBILE_SKIP_VISIBLE":
       return { ...state, mobileSkipVisible: action.visible }
+    case "RESET_STREAM_PROGRESS":
+      // A different stream (e.g. new TV episode) is loading — drop the
+      // previous stream's time/duration/buffer so the tracker doesn't
+      // keep showing the old episode's position.
+      return {
+        ...state,
+        currentTime: action.time,
+        duration: 0,
+        bufferedRanges: [],
+      }
     case "SET_MENU":
       return { ...state, openMenu: action.open }
     case "SET_HOVER":

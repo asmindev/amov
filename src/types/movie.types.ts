@@ -161,8 +161,8 @@ export const MovieDetailSchema = TmdbMovieDetailSchema.transform((m) => {
   const backdrops = m.images?.backdrops ?? []
   const lang =
     typeof window !== "undefined"
-      ? (localStorage.getItem("app-language") || "en-US").split("-")[0]
-      : "en"
+      ? (localStorage.getItem("app-language") || "id-ID").split("-")[0]
+      : "id"
   const logo =
     logos.find((l) => l.iso_639_1 === lang) ??
     logos.find((l) => l.iso_639_1 === "id") ??
@@ -188,7 +188,8 @@ export const MovieDetailSchema = TmdbMovieDetailSchema.transform((m) => {
   return {
     id: m.id,
     title: m.title || m.name || "",
-    originalTitle: m.original_title || m.original_name || m.title || m.name || "",
+    originalTitle:
+      m.original_title || m.original_name || m.title || m.name || "",
     overview: m.overview,
     posterPath: m.poster_path ?? null,
     backdropPath,

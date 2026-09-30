@@ -61,12 +61,29 @@ export function useSourceLoader({
     dispatchRef.current = actions.dispatch
   })
 
+  // Track which media stream (episode) is loaded so we can reset the
+  // tracker when a TV episode changes while the player stays mounted.
+  const loadedStreamKeyRef = useRef<string | null>(null)
+
   useEffect(() => {
     const video = videoRef.current
     if (!video || sources.length === 0) return
     const sourceObj = sources[selectedQuality]
     const src = sourceObj?.url
     if (!src) return
+
+    const savedTs = getSavedTimestamp(mediaType, movieId, season, episode)
+    const streamKey = `${mediaType}:${movieId}:${season ?? ""}:${episode ?? ""}`
+    if (loadedStreamKeyRef.current !== streamKey) {
+      const isFirstLoad = loadedStreamKeyRef.current === null
+      loadedStreamKeyRef.current = streamKey
+      if (!isFirstLoad) {
+        dispatchRef.current({
+          type: "RESET_STREAM_PROGRESS",
+          time: savedTs > 30 ? savedTs : 0,
+        })
+      }
+    }
 
     const buildProxyUrl = (targetUrl: string) => {
       let pUrl = `${DECRYPTOR_URL}/proxy?url=${encodeURIComponent(targetUrl)}`
@@ -79,7 +96,6 @@ export function useSourceLoader({
       return pUrl
     }
 
-    const savedTs = getSavedTimestamp(mediaType, movieId)
     const isHls = src.includes(".m3u8")
     const isDash = src.includes(".mpd") || sourceObj?.type === "dash"
 
@@ -99,8 +115,9 @@ export function useSourceLoader({
           error: {
             type: "media",
             message: "DASH playback error",
-            details: (e as { message?: string })?.message ?? "Unknown DASH error"
-          }
+            details:
+              (e as { message?: string })?.message ?? "Unknown DASH error",
+          },
         })
       })
 
@@ -113,44 +130,45 @@ export function useSourceLoader({
     hlsRef.current = null
 
     if (Hls.isSupported() && isHls) {
-      // ── HLS path (config preserved from use-hls-loader) ──
-      let currentRemoteBase = ""
-      if (src.startsWith("http://") || src.startsWith("https://")) {
-        currentRemoteBase = src.substring(0, src.lastIndexOf("/") + 1)
-      }
-
+      // hls.js natively keeps `maxBufferLength` seconds ahead; when the
+      // buffered window is about to run out it fetches the next segments
+      // automatically — frontend-owned lookahead, no manual prefetch needed.
       const hls = new Hls({
         enableWorker: true,
         startFragPrefetch: true,
-        maxBufferLength: 60,
-        maxMaxBufferLength: 120,
-        backBufferLength: 60,
+        maxBufferLength: 300,
+        maxMaxBufferLength: 600,
+        maxBufferSize: 200 * 1000 * 1000,
+        backBufferLength: 30,
+        maxBufferHole: 0.5,
+        fragLoadingTimeOut: 60000,
+        fragLoadingMaxRetry: 6,
+        fragLoadingRetryDelay: 500,
+        manifestLoadingTimeOut: 10000,
+        levelLoadingTimeOut: 10000,
         startPosition: savedTs > 30 ? savedTs : -1,
         xhrSetup: (xhr, url) => {
-          let targetUrl = url
+          // Playlist rewrite on the proxy already turned every segment into
+          // `/proxy?url=https://cdn/...&imdbId=...`. Don't re-wrap it.
+          if (url.includes("/proxy?url=")) {
+            const absolute = url.startsWith("http")
+              ? url
+              : `${DECRYPTOR_URL}${url.startsWith("/") ? "" : "/"}${url}`
+            xhr.open("GET", absolute, true)
+            return
+          }
 
-          // If currentRemoteBase is known and the URL points to our host
-          // but not the CDN, it's a domain-relative path (e.g. /seg/001.ts)
-          // that got resolved against the proxy response URL instead of the CDN.
-          if (currentRemoteBase) {
+          let targetUrl = url
+          // Only CDN-absolute URLs need proxying; bare relative paths from
+          // a non-proxied manifest are resolved against the page. No
+          // currentRemoteBase tracking is needed because the proxy's HLS
+          // rewrite already produces absolute proxied URLs.
+          if (!url.startsWith("http")) {
             try {
-              const cdnHost = new URL(currentRemoteBase).host
-              const isCdnUrl = url.includes(cdnHost)
-              const isLocalhost = url.startsWith("http://localhost") || url.startsWith("https://localhost")
-              if (!isCdnUrl && (isLocalhost || url.includes(window.location.host))) {
-                const protocolIdx = url.indexOf("://") + 3
-                const path = url.substring(url.indexOf("/", protocolIdx))
-                targetUrl = new URL(path, currentRemoteBase).toString()
-              } else if (!isCdnUrl && !isLocalhost && !url.startsWith("http")) {
-                targetUrl = new URL(url, currentRemoteBase).toString()
-              } else if (isCdnUrl) {
-                currentRemoteBase = url.substring(0, url.lastIndexOf("/") + 1)
-              }
+              targetUrl = new URL(url, src).toString()
             } catch {
-              // fall through with targetUrl = url
+              targetUrl = url
             }
-          } else if (url.startsWith("http")) {
-            currentRemoteBase = url.substring(0, url.lastIndexOf("/") + 1)
           }
 
           const proxyUrl = buildProxyUrl(targetUrl)
@@ -171,18 +189,24 @@ export function useSourceLoader({
 
       hls.on(Hls.Events.ERROR, (_event, data) => {
         const statusCode = data.response?.code ?? 0
-        const isTimeoutOrBadGateway = statusCode === 504 || statusCode === 502 || statusCode === 500
+        const isTimeoutOrBadGateway =
+          statusCode === 504 || statusCode === 502 || statusCode === 500
 
         if (data.fatal || isTimeoutOrBadGateway) {
           switch (data.type) {
             case Hls.ErrorTypes.NETWORK_ERROR:
               networkErrorCount++
-              if (networkErrorCount >= MAX_NETWORK_ERRORS || isTimeoutOrBadGateway) {
+              if (
+                networkErrorCount >= MAX_NETWORK_ERRORS ||
+                isTimeoutOrBadGateway
+              ) {
                 dispatchRef.current({
                   type: "STREAM_ERROR",
                   error: {
                     type: "network",
-                    message: isTimeoutOrBadGateway ? "CDN Gateway Timeout (504)" : "Stream unreachable",
+                    message: isTimeoutOrBadGateway
+                      ? "CDN Gateway Timeout (504)"
+                      : "Stream unreachable",
                     details: isTimeoutOrBadGateway
                       ? `Server mirror timeout (HTTP ${statusCode}). Switching to alternative provider...`
                       : `CDN returned errors after ${MAX_NETWORK_ERRORS} attempts. The source may be offline.`,
@@ -200,8 +224,8 @@ export function useSourceLoader({
                   type: "media",
                   message: "Playback error",
                   details:
-                    data.details ?? "The media format could not be decoded."
-                }
+                    data.details ?? "The media format could not be decoded.",
+                },
               })
               hls.destroy()
               break
@@ -211,8 +235,8 @@ export function useSourceLoader({
                 error: {
                   type: "unknown",
                   message: "Stream error",
-                  details: data.details
-                }
+                  details: data.details,
+                },
               })
               hls.destroy()
               break

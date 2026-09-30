@@ -29,7 +29,10 @@ export function TopSearchQueriesCard({ data }: TopSearchQueriesCardProps) {
                   className="flex items-center justify-between rounded-lg border border-white/5 bg-neutral-800/40 px-3 py-2 text-xs"
                 >
                   <span className="font-medium text-white">"{item.query}"</span>
-                  <Badge variant="secondary" className="bg-amber-500/10 font-bold text-amber-400">
+                  <Badge
+                    variant="secondary"
+                    className="bg-amber-500/10 font-bold text-amber-400"
+                  >
                     {item.count} searches
                   </Badge>
                 </div>

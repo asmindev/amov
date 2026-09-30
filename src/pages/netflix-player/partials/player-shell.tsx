@@ -15,6 +15,7 @@ import {
   fetchWyzieSubtitles,
   fetchSubsourceSubtitles,
 } from "@/api/decryptor.api"
+import { useTvSeasonEpisodes } from "@/pages/movie-detail/hooks/use-movie-detail"
 import { TopAppBar } from "./player-ui/top-app-bar"
 import { BottomControls } from "./player-ui/bottom-controls"
 import { usePlayerController } from "../controller/use-player-controller"
@@ -36,8 +37,9 @@ import { ProviderConnectingOverlay, BufferingPulse } from "./loading-animations"
 import { SubtitleOverlay } from "./player-ui/subtitle-overlay"
 import { PausedOverlay } from "./player-ui/paused-overlay"
 import { SkipIndicator } from "./player-ui/skip-indicator"
+import { NextEpisodeOverlay } from "./player-ui/next-episode-overlay"
 import type { PlayerShellProps } from "../controller/types"
-import { getWatchProgress } from "@/hooks/use-watch-progress"
+import { getWatchProgressForEpisode } from "@/hooks/use-watch-progress"
 
 const SettingsModal = lazy(() =>
   import("./player-ui/settings-modal").then((m) => ({
@@ -82,10 +84,19 @@ export function PlayerShell({
   const progressBarRef = useRef<HTMLDivElement>(null)
   const hideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const mobileSkipTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const seekBroadcastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const seekBroadcastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
+    null
+  )
   const pendingSeekRef = useRef<number | null>(null)
 
-  const savedProgress = getWatchProgress(mediaType, movieId)
+  // For TV, only resume when the saved progress belongs to this exact
+  // season/episode — otherwise the tracker would continue the previous one.
+  const savedProgress = getWatchProgressForEpisode(
+    mediaType,
+    movieId,
+    season,
+    episode
+  )
 
   const { state, actions, store } = usePlayerController(
     videoRef,
@@ -107,7 +118,9 @@ export function PlayerShell({
 
   // ── Wyzie Subtitles ─────────────────────────────────────────────────────────
   const [wyzieGroups, setWyzieGroups] = useState<WyzieSubtitleGroup[]>([])
-  const [subsourceGroups, setSubsourceGroups] = useState<WyzieSubtitleGroup[]>([])
+  const [subsourceGroups, setSubsourceGroups] = useState<WyzieSubtitleGroup[]>(
+    []
+  )
   const [isFetchingWyzie, setIsFetchingWyzie] = useState(false)
   const [isFetchingSubsource, setIsFetchingSubsource] = useState(false)
 
@@ -148,7 +161,16 @@ export function PlayerShell({
     } finally {
       setIsFetchingSubsource(false)
     }
-  }, [movieTitle, movieYear, movieId, imdbId, mediaType, season, episode, isFetchingSubsource])
+  }, [
+    movieTitle,
+    movieYear,
+    movieId,
+    imdbId,
+    mediaType,
+    season,
+    episode,
+    isFetchingSubsource,
+  ])
 
   const mergedSubtitleGroups = useMemo(() => {
     const map = new Map<string, WyzieSubtitleGroup>()
@@ -168,16 +190,24 @@ export function PlayerShell({
   // ── Watchparty Sync ────────────────────────────────────────────────────────
   const watchpartyEnabled = !!watchparty
 
-  const { applyRemotePlay, applyRemotePause, applyRemoteSeek, remoteAppliedRef } =
-    useRemoteVideo({ videoRef })
+  const {
+    applyRemotePlay,
+    applyRemotePause,
+    applyRemoteSeek,
+    remoteAppliedRef,
+  } = useRemoteVideo({ videoRef })
 
-  const getSnapshotRef = useRef<() => { currentTime: number; playing: boolean }>(() => ({
+  const getSnapshotRef = useRef<
+    () => { currentTime: number; playing: boolean }
+  >(() => ({
     currentTime: 0,
     playing: false,
   }))
-  getSnapshotRef.current = () => ({
-    currentTime: videoRef.current?.currentTime ?? state.currentTime,
-    playing: state.playing,
+  useEffect(() => {
+    getSnapshotRef.current = () => ({
+      currentTime: videoRef.current?.currentTime ?? state.currentTime,
+      playing: state.playing,
+    })
   })
 
   const handleGetPlaybackSnapshot = useCallback(
@@ -277,6 +307,8 @@ export function PlayerShell({
     store,
     title: movieTitle,
     originalTitle: propsOriginalTitle,
+    season: mediaType === "tv" ? season : undefined,
+    episode: mediaType === "tv" ? episode : undefined,
   })
 
   const { fullscreen, iosNativeFullscreen, toggleFullscreen } = useFullscreen(
@@ -400,8 +432,10 @@ export function PlayerShell({
     }
   }, [state.openMenu, showUI, actions])
 
-  const skipIndicatorTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  
+  const skipIndicatorTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
+    null
+  )
+
   const seek = useCallback(
     (delta: number) => {
       actions.seekDelta(delta)
@@ -409,8 +443,9 @@ export function PlayerShell({
         type: "SKIP_INDICATOR",
         indicator: { type: delta > 0 ? "forward" : "backward", id: Date.now() },
       })
-      
-      if (skipIndicatorTimerRef.current) clearTimeout(skipIndicatorTimerRef.current)
+
+      if (skipIndicatorTimerRef.current)
+        clearTimeout(skipIndicatorTimerRef.current)
       skipIndicatorTimerRef.current = setTimeout(() => {
         actions.dispatch({ type: "SKIP_INDICATOR", indicator: null })
       }, 800)
@@ -478,7 +513,8 @@ export function PlayerShell({
     return () => {
       if (hideTimerRef.current) clearTimeout(hideTimerRef.current)
       if (mobileSkipTimerRef.current) clearTimeout(mobileSkipTimerRef.current)
-      if (seekBroadcastTimerRef.current) clearTimeout(seekBroadcastTimerRef.current)
+      if (seekBroadcastTimerRef.current)
+        clearTimeout(seekBroadcastTimerRef.current)
     }
   }, [])
 
@@ -487,6 +523,75 @@ export function PlayerShell({
   const { skipIndicator } = useStoreSelector(store, selectSkip)
 
   const navigate = useNavigate()
+
+  // ── Next Episode (TV only, disabled in watchparty to keep rooms in sync) ──
+  const { data: currentSeasonDetail } = useTvSeasonEpisodes(
+    mediaType === "tv" ? String(movieId) : "",
+    season
+  )
+
+  const nextEpisode = useMemo(() => {
+    if (mediaType !== "tv" || watchpartyEnabled) return null
+    const eps = currentSeasonDetail?.episodes ?? []
+    if (eps.length === 0) return null
+    const idx = eps.findIndex((e) => e.episode_number === episode)
+    if (idx >= 0 && idx < eps.length - 1) {
+      const ep = eps[idx + 1]
+      return { season, episode: ep.episode_number, name: ep.name }
+    }
+    if (idx < 0) return null
+    // Last episode of the season → first episode of the next season
+    const upcoming = [...seasons]
+      .filter((s) => s.episodeCount > 0 && s.seasonNumber > season)
+      .sort((a, b) => a.seasonNumber - b.seasonNumber)[0]
+    if (!upcoming) return null
+    return { season: upcoming.seasonNumber, episode: 1, name: undefined }
+  }, [
+    mediaType,
+    watchpartyEnabled,
+    currentSeasonDetail,
+    season,
+    episode,
+    seasons,
+  ])
+
+  const [showNextUp, setShowNextUp] = useState(false)
+
+  // Reset the overlay when a different episode loads while mounted
+  // (e.g. cached sources path keeps PlayerShell mounted).
+  const episodeKey = `${season}:${episode}`
+  const [prevEpisodeKey, setPrevEpisodeKey] = useState(episodeKey)
+  if (prevEpisodeKey !== episodeKey) {
+    setPrevEpisodeKey(episodeKey)
+    setShowNextUp(false)
+  }
+
+  const goNextEpisode = useCallback(() => {
+    setShowNextUp(false)
+    if (!nextEpisode) return
+    void navigate({
+      to: "/$type/$id/netflix",
+      params: { type: mediaType, id: String(movieId) },
+      search: { season: nextEpisode.season, episode: nextEpisode.episode },
+    })
+  }, [navigate, mediaType, movieId, nextEpisode])
+
+  // Show the countdown overlay when the episode ends; any replay or seek
+  // dismisses it.
+  useEffect(() => {
+    const v = videoRef.current
+    if (!v || !nextEpisode) return
+    const onEnded = () => setShowNextUp(true)
+    const dismiss = () => setShowNextUp(false)
+    v.addEventListener("ended", onEnded)
+    v.addEventListener("play", dismiss)
+    v.addEventListener("seeked", dismiss)
+    return () => {
+      v.removeEventListener("ended", onEnded)
+      v.removeEventListener("play", dismiss)
+      v.removeEventListener("seeked", dismiss)
+    }
+  }, [nextEpisode])
 
   const handleStartWatchparty = useCallback(() => {
     const base =
@@ -518,7 +623,8 @@ export function PlayerShell({
       className="group relative flex h-full w-full items-center justify-center overflow-hidden bg-black"
       onMouseMove={showUI}
       onMouseLeave={() => {
-        if (state.playing && !state.openMenu) actions.dispatch({ type: "SHOW_UI", visible: false })
+        if (state.playing && !state.openMenu)
+          actions.dispatch({ type: "SHOW_UI", visible: false })
       }}
     >
       {/* ── Video ── */}
@@ -526,7 +632,6 @@ export function PlayerShell({
         ref={videoRef}
         className="h-full w-full object-contain"
         poster={poster}
-        crossOrigin="anonymous"
         playsInline
         onClick={() => {
           if (!uiVisible) {
@@ -586,9 +691,13 @@ export function PlayerShell({
       {state.streamError && (
         <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-black/90 px-6">
           {state.streamError.type === "network" ? (
-            <span className="material-symbols-outlined !text-[48px] mb-4 text-red-400">wifi_off</span>
+            <span className="material-symbols-outlined mb-4 !text-[48px] text-red-400">
+              wifi_off
+            </span>
           ) : (
-            <span className="material-symbols-outlined !text-[48px] mb-4 text-red-400">warning</span>
+            <span className="material-symbols-outlined mb-4 !text-[48px] text-red-400">
+              warning
+            </span>
           )}
           <h3 className="mb-1 text-lg font-bold text-white">
             {state.streamError.message}
@@ -598,18 +707,21 @@ export function PlayerShell({
               {state.streamError.details}
             </p>
           )}
-          {state.streamError.type === "network" && state.networkErrorCount > 0 && (
-            <p className="mt-1 text-xs text-white/30">
-              Failed attempts: {state.networkErrorCount}
-            </p>
-          )}
+          {state.streamError.type === "network" &&
+            state.networkErrorCount > 0 && (
+              <p className="mt-1 text-xs text-white/30">
+                Failed attempts: {state.networkErrorCount}
+              </p>
+            )}
           <div className="mt-5 flex gap-3">
             <button
               type="button"
               onClick={actions.retry}
               className="flex items-center gap-2 rounded-lg bg-white/10 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/20"
             >
-              <span className="material-symbols-outlined !text-[16px]">refresh</span>
+              <span className="material-symbols-outlined !text-[16px]">
+                refresh
+              </span>
               Retry
             </button>
             {allProviders.length > 1 && (
@@ -648,6 +760,16 @@ export function PlayerShell({
 
       {/* ── Skip Feedback Indicator ── */}
       <SkipIndicator skipIndicator={skipIndicator} />
+
+      {/* ── Next Episode Countdown (TV, after episode ends) ── */}
+      {showNextUp && nextEpisode && (
+        <NextEpisodeOverlay
+          label={`S${nextEpisode.season} · E${nextEpisode.episode}`}
+          sublabel={nextEpisode.name}
+          onPlayNow={goNextEpisode}
+          onCancel={() => setShowNextUp(false)}
+        />
+      )}
 
       {/* ── UI Overlay ── */}
       <div
@@ -698,10 +820,12 @@ export function PlayerShell({
               e.stopPropagation()
               seek(-10)
             }}
-            className="fixed top-1/2 left-4 z-40 flex p-2 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 text-white backdrop-blur-sm transition-all active:scale-90"
+            className="fixed top-1/2 left-4 z-40 flex -translate-y-1/2 items-center justify-center rounded-full border border-white/20 p-2 text-white backdrop-blur-sm transition-all active:scale-90"
             aria-label="Skip backward 10 seconds"
           >
-            <span className="material-symbols-outlined text-[36px]">replay_10</span>
+            <span className="material-symbols-outlined text-[36px]">
+              replay_10
+            </span>
           </button>
           <button
             type="button"
@@ -709,10 +833,12 @@ export function PlayerShell({
               e.stopPropagation()
               seek(10)
             }}
-            className="fixed top-1/2 right-4 z-40 flex p-2 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 text-white backdrop-blur-sm transition-all active:scale-90"
+            className="fixed top-1/2 right-4 z-40 flex -translate-y-1/2 items-center justify-center rounded-full border border-white/20 p-2 text-white backdrop-blur-sm transition-all active:scale-90"
             aria-label="Skip forward 10 seconds"
           >
-            <span className="material-symbols-outlined text-[36px]">forward_10</span>
+            <span className="material-symbols-outlined text-[36px]">
+              forward_10
+            </span>
           </button>
         </div>
 
@@ -778,7 +904,9 @@ export function PlayerShell({
             const bar = progressBarRef.current
             if (!bar) return
             const { left, width } = bar.getBoundingClientRect()
-            actions.setHoverX(Math.max(0, Math.min(1, (e.clientX - left) / width)))
+            actions.setHoverX(
+              Math.max(0, Math.min(1, (e.clientX - left) / width))
+            )
           }}
           handleProgressPointerDown={handleProgressPointerDown}
           setHoverX={actions.setHoverX}
@@ -803,6 +931,7 @@ export function PlayerShell({
           sources={sources}
           selectedQuality={state.selectedQuality}
           setSelectedQuality={actions.setQuality}
+          onNextEpisode={nextEpisode ? goNextEpisode : null}
           watchpartyProps={
             watchpartyEnabled && watchparty
               ? {

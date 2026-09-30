@@ -18,9 +18,7 @@ export function BottomNav() {
     to === "/" ? pathname === "/" : pathname.startsWith(to)
 
   const iconClass = (active: boolean) =>
-    `material-symbols-outlined text-[24px] leading-none ${
-      active ? "fill" : ""
-    }`
+    `material-symbols-outlined text-[24px] leading-none ${active ? "fill" : ""}`
 
   return (
     <>

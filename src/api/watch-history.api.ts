@@ -52,7 +52,9 @@ function progressToRow(
   }
 }
 
-export async function fetchWatchHistory(userId: string): Promise<WatchProgress[]> {
+export async function fetchWatchHistory(
+  userId: string
+): Promise<WatchProgress[]> {
   if (!supabase) return []
 
   const { data, error } = await supabase

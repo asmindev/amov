@@ -60,7 +60,11 @@ export const useWatchlistStore = create<WatchlistState>((set, get) => ({
     if (get().items[key]) {
       get().remove(type, id)
     } else {
-      get().add({ id, type: type as WatchlistEntry["type"], addedAt: Date.now() })
+      get().add({
+        id,
+        type: type as WatchlistEntry["type"],
+        addedAt: Date.now(),
+      })
     }
   },
   isInWatchlist: (type, id) => get().items[getKey(type, id)] !== undefined,

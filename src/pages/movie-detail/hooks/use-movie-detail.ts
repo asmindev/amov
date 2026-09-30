@@ -47,6 +47,12 @@ export function useTvSeasonEpisodes(tvId: string, seasonNumber: number) {
     queryKey: queryKeys.media.season(tvId, seasonNumber),
     queryFn: () => getTvSeasonDetail(tvId, seasonNumber),
     enabled: !!tvId && seasonNumber >= 0,
+    // Season data barely changes during a viewing session. The player
+    // drawer unmounts between opens and a typical episode runs longer
+    // than the default 10-min gcTime, which forced a full refetch (and
+    // image reloads) every time the drawer was reopened.
+    staleTime: 60 * 60 * 1000,
+    gcTime: 24 * 60 * 60 * 1000,
   })
 }
 

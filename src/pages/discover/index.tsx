@@ -129,7 +129,9 @@ export default function DiscoverPage() {
           Find your next watch
         </p>
         <div className="relative mx-auto max-w-2xl">
-          <span className="material-symbols-outlined !text-[20px] absolute top-1/2 left-5 -translate-y-1/2 text-muted-foreground/70">search</span>
+          <span className="material-symbols-outlined absolute top-1/2 left-5 -translate-y-1/2 !text-[20px] text-muted-foreground/70">
+            search
+          </span>
           <input
             type="text"
             value={localQuery}
@@ -142,7 +144,9 @@ export default function DiscoverPage() {
               onClick={() => setLocalQuery("")}
               className="absolute top-1/2 right-4 -translate-y-1/2 rounded-full p-1 text-muted-foreground transition-colors hover:text-white"
             >
-              <span className="material-symbols-outlined !text-[16px] ">close</span>
+              <span className="material-symbols-outlined !text-[16px]">
+                close
+              </span>
             </button>
           )}
         </div>

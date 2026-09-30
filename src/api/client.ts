@@ -32,8 +32,8 @@ class ApiClient {
     if (!url.searchParams.has("language")) {
       const lang =
         typeof window !== "undefined"
-          ? localStorage.getItem("app-language") || "en-US"
-          : "en-US"
+          ? localStorage.getItem("app-language") || "id-ID"
+          : "id-ID"
       url.searchParams.set("language", lang)
     }
 

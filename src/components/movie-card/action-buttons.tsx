@@ -10,13 +10,19 @@ interface ActionButtonsProps {
   variant?: "expand" | "popup"
 }
 
-export function ActionButtons({ movie, onTrackClick, variant = "expand" }: ActionButtonsProps) {
+export function ActionButtons({
+  movie,
+  onTrackClick,
+  variant = "expand",
+}: ActionButtonsProps) {
   const inList = useInWatchlist(movie.mediaType || "movie", movie.id)
   const toggle = useWatchlistStore((s) => s.toggle)
-  const btnClass = "flex h-7 w-9 items-center justify-center border border-white/20 bg-black/50 text-white transition-colors hover:border-white hover:bg-black/80"
-  const chevronClass = variant === "popup"
-    ? "flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/50 text-white transition-colors hover:border-white hover:bg-black/80"
-    : "flex h-7 w-9 items-center justify-center border border-white/20 bg-black/50 text-white transition-colors hover:border-white hover:bg-black/80"
+  const btnClass =
+    "flex h-7 w-9 items-center justify-center border border-white/20 bg-black/50 text-white transition-colors hover:border-white hover:bg-black/80"
+  const chevronClass =
+    variant === "popup"
+      ? "flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/50 text-white transition-colors hover:border-white hover:bg-black/80"
+      : "flex h-7 w-9 items-center justify-center border border-white/20 bg-black/50 text-white transition-colors hover:border-white hover:bg-black/80"
 
   return (
     <div className="flex shrink-0 items-center justify-between px-3 pt-3 pb-2">
@@ -44,13 +50,17 @@ export function ActionButtons({ movie, onTrackClick, variant = "expand" }: Actio
           className={btnClass}
         >
           {inList ? (
-            <span className="material-symbols-outlined !text-[16px]">check</span>
+            <span className="material-symbols-outlined !text-[16px]">
+              check
+            </span>
           ) : (
             <span className="material-symbols-outlined !text-[16px]">add</span>
           )}
         </button>
         <button className={btnClass}>
-          <span className="material-symbols-outlined !text-[16px]">thumb_up</span>
+          <span className="material-symbols-outlined !text-[16px]">
+            thumb_up
+          </span>
         </button>
       </div>
       <Link
@@ -62,7 +72,9 @@ export function ActionButtons({ movie, onTrackClick, variant = "expand" }: Actio
         className={chevronClass}
         onClick={onTrackClick}
       >
-        <span className="material-symbols-outlined !text-[16px]">expand_more</span>
+        <span className="material-symbols-outlined !text-[16px]">
+          expand_more
+        </span>
       </Link>
     </div>
   )

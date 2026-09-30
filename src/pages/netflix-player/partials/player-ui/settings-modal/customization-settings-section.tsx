@@ -36,7 +36,7 @@ function SliderRow({
     <div className="space-y-2">
       <div className="flex items-center justify-between">
         <span className="text-sm text-muted-foreground">{label}</span>
-        <span className="tabular-nums text-sm font-medium text-foreground">
+        <span className="text-sm font-medium text-foreground tabular-nums">
           {display}
         </span>
       </div>
@@ -106,9 +106,7 @@ export function CustomizationSettingsSection({
                   size="icon"
                   className="h-7 w-7 shrink-0 rounded-full text-xs"
                   onClick={() =>
-                    setSubOffset((prev) =>
-                      parseFloat((prev - 0.5).toFixed(1))
-                    )
+                    setSubOffset((prev) => parseFloat((prev - 0.5).toFixed(1)))
                   }
                 >
                   -
@@ -119,9 +117,7 @@ export function CustomizationSettingsSection({
                   step={0.1}
                   value={[subOffset ?? 0]}
                   onValueChange={(vals) => {
-                    const v = Array.isArray(vals)
-                      ? (vals[0] ?? 0)
-                      : (vals ?? 0)
+                    const v = Array.isArray(vals) ? (vals[0] ?? 0) : (vals ?? 0)
                     setSubOffset(parseFloat(v.toFixed(1)))
                   }}
                   className="flex-1"
@@ -131,9 +127,7 @@ export function CustomizationSettingsSection({
                   size="icon"
                   className="h-7 w-7 shrink-0 rounded-full text-xs"
                   onClick={() =>
-                    setSubOffset((prev) =>
-                      parseFloat((prev + 0.5).toFixed(1))
-                    )
+                    setSubOffset((prev) => parseFloat((prev + 0.5).toFixed(1)))
                   }
                 >
                   +

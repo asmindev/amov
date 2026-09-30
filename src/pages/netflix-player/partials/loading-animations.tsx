@@ -6,17 +6,17 @@ export function MoviePendingSkeleton() {
       <div className="w-80 max-w-[80vw] space-y-6">
         {/* Poster skeleton */}
         <div className="mx-auto aspect-[2/3] w-56 overflow-hidden rounded-none bg-white/5">
-          <div className="h-full w-full animate-shimmer bg-[length:200%_100%] bg-linear-to-r from-white/5 via-white/10 to-white/5" />
+          <div className="animate-shimmer h-full w-full bg-linear-to-r from-white/5 via-white/10 to-white/5 bg-[length:200%_100%]" />
         </div>
 
         {/* Title skeleton */}
         <div className="mx-auto h-4 w-48 overflow-hidden rounded bg-white/5">
-          <div className="h-full w-full animate-shimmer bg-[length:200%_100%] bg-linear-to-r from-white/5 via-white/15 to-white/5" />
+          <div className="animate-shimmer h-full w-full bg-linear-to-r from-white/5 via-white/15 to-white/5 bg-[length:200%_100%]" />
         </div>
 
         {/* Provider skeleton */}
         <div className="mx-auto h-3 w-32 overflow-hidden rounded bg-white/5">
-          <div className="h-full w-full animate-shimmer bg-[length:200%_100%] bg-linear-to-r from-white/5 via-white/10 to-white/5" />
+          <div className="animate-shimmer h-full w-full bg-linear-to-r from-white/5 via-white/10 to-white/5 bg-[length:200%_100%]" />
         </div>
       </div>
     </div>
@@ -141,7 +141,6 @@ export function BufferingPulse() {
   return (
     <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-black/10 transition-all duration-500">
       <div className="relative flex h-28 w-28 items-center justify-center">
-        
         {/* Outer glowing dust/nebula */}
         <motion.div
           className="absolute inset-0 rounded-full bg-primary/20 blur-[20px]"
@@ -153,9 +152,9 @@ export function BufferingPulse() {
         <motion.div
           className="absolute inset-1 rounded-full border-[1.5px] border-dashed border-primary/30"
           animate={{ rotate: -360, scale: [1, 1.05, 1] }}
-          transition={{ 
-            rotate: { repeat: Infinity, duration: 12, ease: "linear" }, 
-            scale: { repeat: Infinity, duration: 4, ease: "easeInOut" } 
+          transition={{
+            rotate: { repeat: Infinity, duration: 12, ease: "linear" },
+            scale: { repeat: Infinity, duration: 4, ease: "easeInOut" },
           }}
         />
 
@@ -163,7 +162,8 @@ export function BufferingPulse() {
         <motion.div
           className="absolute inset-3 rounded-full"
           style={{
-            background: "conic-gradient(from 0deg, transparent 40%, var(--primary) 100%)",
+            background:
+              "conic-gradient(from 0deg, transparent 40%, var(--primary) 100%)",
             maskImage: "radial-gradient(transparent 60%, black 61%)",
             WebkitMaskImage: "radial-gradient(transparent 60%, black 61%)",
           }}
@@ -175,7 +175,8 @@ export function BufferingPulse() {
         <motion.div
           className="absolute inset-4 rounded-full"
           style={{
-            background: "conic-gradient(from 180deg, transparent 60%, #ffffff 100%)",
+            background:
+              "conic-gradient(from 180deg, transparent 60%, #ffffff 100%)",
             maskImage: "radial-gradient(transparent 62%, black 63%)",
             WebkitMaskImage: "radial-gradient(transparent 62%, black 63%)",
           }}
@@ -184,18 +185,17 @@ export function BufferingPulse() {
         />
 
         {/* Inner black hole core */}
-        <div 
-          className="absolute inset-5 rounded-full bg-black z-10" 
+        <div
+          className="absolute inset-5 z-10 rounded-full bg-black"
           style={{ boxShadow: "inset 0 0 20px #000, 0 0 20px var(--primary)" }}
         />
-        
+
         {/* Event Horizon edge pulsing */}
         <motion.div
-          className="absolute inset-5 rounded-full border border-primary z-20"
+          className="absolute inset-5 z-20 rounded-full border border-primary"
           animate={{ scale: [1, 1.05, 1], opacity: [0.3, 1, 0.3] }}
           transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut" }}
         />
-        
       </div>
     </div>
   )

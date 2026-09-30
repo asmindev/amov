@@ -124,7 +124,9 @@ export function Navbar() {
                   : "text-white/70 hover:text-white"
               }`}
             >
-              <span className="material-symbols-outlined !text-[20px]">search</span>
+              <span className="material-symbols-outlined !text-[20px]">
+                search
+              </span>
             </button>
 
             {/* Auth Controls */}
@@ -153,7 +155,11 @@ export function Navbar() {
                         : "text-white/70 hover:text-white"
                   }`}
                 >
-                  {syncing ? "Syncing..." : syncEnabled ? "Synced ✓" : "Sync to Cloud"}
+                  {syncing
+                    ? "Syncing..."
+                    : syncEnabled
+                      ? "Synced ✓"
+                      : "Sync to Cloud"}
                 </button>
                 <button
                   type="button"

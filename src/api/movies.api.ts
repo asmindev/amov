@@ -45,8 +45,8 @@ export async function getNetflixMovies() {
 export async function getMediaDetail(type: "movie" | "tv", id: string) {
   const lang =
     typeof window !== "undefined"
-      ? (localStorage.getItem("app-language") || "en-US").split("-")[0]
-      : "en"
+      ? (localStorage.getItem("app-language") || "id-ID").split("-")[0]
+      : "id"
 
   const endpoint =
     type === "tv" ? endpoints.tv.detail(id) : endpoints.movies.detail(id)
@@ -80,7 +80,54 @@ export async function getEnglishTitle(
       original_title?: string
       original_name?: string
     }
-    return raw.title || raw.name || raw.original_title || raw.original_name || ""
+    const localizedTitle = raw.title || raw.name || ""
+    const origTitle = raw.original_title || raw.original_name || ""
+
+    if (
+      localizedTitle &&
+      origTitle &&
+      localizedTitle.trim().toLowerCase() !== origTitle.trim().toLowerCase()
+    ) {
+      return localizedTitle
+    }
+
+    try {
+      const altEndpoint =
+        type === "tv"
+          ? endpoints.tv.alternativeTitles(id)
+          : endpoints.movies.alternativeTitles(id)
+      const altRes = await apiClient.get<unknown>(altEndpoint)
+      const altData = altRes as {
+        titles?: Array<{ iso_3166_1?: string; title?: string; type?: string }>
+        results?: Array<{ iso_3166_1?: string; title?: string; type?: string }>
+      }
+      const list = altData.titles || altData.results || []
+      const origNorm = origTitle.trim().toLowerCase()
+
+      const usOrGb = list.find(
+        (t) =>
+          (t.iso_3166_1 === "US" || t.iso_3166_1 === "GB") &&
+          t.title &&
+          t.title.trim().toLowerCase() !== origNorm
+      )
+      if (usOrGb?.title) {
+        return usOrGb.title
+      }
+
+      const anyTranslated = list.find(
+        (t) =>
+          t.type?.toLowerCase().includes("translate") &&
+          t.title &&
+          t.title.trim().toLowerCase() !== origNorm
+      )
+      if (anyTranslated?.title) {
+        return anyTranslated.title
+      }
+    } catch {
+      // Fallback to localized title
+    }
+
+    return localizedTitle || origTitle || ""
   } catch {
     return ""
   }

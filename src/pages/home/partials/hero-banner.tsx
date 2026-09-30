@@ -142,9 +142,13 @@ export function HeroBanner({ movies }: HeroBannerProps) {
           className="absolute top-1/2 right-6 z-20 -translate-y-1/2 rounded-full bg-black/50 p-3 text-white backdrop-blur-sm transition-colors hover:bg-black/70"
         >
           {muted ? (
-            <span className="material-symbols-outlined !text-[20px] ">volume_off</span>
+            <span className="material-symbols-outlined !text-[20px]">
+              volume_off
+            </span>
           ) : (
-            <span className="material-symbols-outlined !text-[20px] ">volume_up</span>
+            <span className="material-symbols-outlined !text-[20px]">
+              volume_up
+            </span>
           )}
         </button>
       )}
@@ -258,7 +262,9 @@ export function HeroBanner({ movies }: HeroBannerProps) {
           }
           className="rounded-full bg-white/10 p-2 text-white/70 backdrop-blur-sm transition-colors hover:bg-white/20 hover:text-white"
         >
-          <span className="material-symbols-outlined !text-[20px] ">chevron_left</span>
+          <span className="material-symbols-outlined !text-[20px]">
+            chevron_left
+          </span>
         </button>
         <button
           onClick={() =>
@@ -266,7 +272,9 @@ export function HeroBanner({ movies }: HeroBannerProps) {
           }
           className="rounded-full bg-white/10 p-2 text-white/70 backdrop-blur-sm transition-colors hover:bg-white/20 hover:text-white"
         >
-          <span className="material-symbols-outlined !text-[20px] ">chevron_right</span>
+          <span className="material-symbols-outlined !text-[20px]">
+            chevron_right
+          </span>
         </button>
       </div>
     </div>

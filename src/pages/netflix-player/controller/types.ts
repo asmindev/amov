@@ -69,9 +69,20 @@ export type PlaybackAction =
   | { type: "SET_DRAGGING"; dragging: boolean }
   | { type: "SET_VOL_SLIDER"; show: boolean }
   | { type: "SHOW_UI"; visible: boolean }
-  | { type: "SKIP_INDICATOR"; indicator: { type: "forward" | "backward"; id: number } | null }
-  | { type: "SET_STREAMS"; sources: StreamSource[]; subtitles: StreamSubtitle[] }
-  | { type: "SET_FULLSCREEN"; fullscreen: boolean; iosNativeFullscreen: boolean }
+  | {
+      type: "SKIP_INDICATOR"
+      indicator: { type: "forward" | "backward"; id: number } | null
+    }
+  | {
+      type: "SET_STREAMS"
+      sources: StreamSource[]
+      subtitles: StreamSubtitle[]
+    }
+  | {
+      type: "SET_FULLSCREEN"
+      fullscreen: boolean
+      iosNativeFullscreen: boolean
+    }
   | { type: "INCR_RETRY" }
   | { type: "INCR_NETWORK_ERROR" }
   | { type: "SET_PLAYBACK_RATE"; rate: number }
@@ -80,6 +91,7 @@ export type PlaybackAction =
   | { type: "SET_ALL_PROVIDERS"; providers: readonly string[] }
   | { type: "SET_PROVIDER"; provider: DecryptorProvider }
   | { type: "SET_MOBILE_SKIP_VISIBLE"; visible: boolean }
+  | { type: "RESET_STREAM_PROGRESS"; time: number }
 
 import type { TvSeason } from "@/types/movie.types"
 

@@ -134,13 +134,19 @@ export function PopupMode({
                     className="flex h-7 w-9 items-center justify-center border border-white/20 bg-black/50 text-white transition-colors hover:border-white hover:bg-black/80"
                   >
                     {inList ? (
-                      <span className="material-symbols-outlined !text-[16px]">check</span>
+                      <span className="material-symbols-outlined !text-[16px]">
+                        check
+                      </span>
                     ) : (
-                      <span className="material-symbols-outlined !text-[16px]">add</span>
+                      <span className="material-symbols-outlined !text-[16px]">
+                        add
+                      </span>
                     )}
                   </button>
                   <button className="flex h-7 w-9 items-center justify-center border border-white/20 bg-black/50 text-white transition-colors hover:border-white hover:bg-black/80">
-                    <span className="material-symbols-outlined !text-[16px]">thumb_up</span>
+                    <span className="material-symbols-outlined !text-[16px]">
+                      thumb_up
+                    </span>
                   </button>
                 </div>
                 <Link
@@ -152,7 +158,9 @@ export function PopupMode({
                   className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/50 text-white transition-colors hover:border-white hover:bg-black/80"
                   onClick={trackClick}
                 >
-                  <span className="material-symbols-outlined !text-[16px]">expand_more</span>
+                  <span className="material-symbols-outlined !text-[16px]">
+                    expand_more
+                  </span>
                 </Link>
               </div>
 

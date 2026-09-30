@@ -84,7 +84,7 @@ export function ExpandMode({
             e.stopPropagation()
             onDismiss(movie)
           }}
-          className={`absolute right-2 top-2 z-40 rounded-full bg-black/60 p-1.5 text-white backdrop-blur transition-opacity hover:bg-black/80 ${
+          className={`absolute top-2 right-2 z-40 rounded-full bg-black/60 p-1.5 text-white backdrop-blur transition-opacity hover:bg-black/80 ${
             isHovered ? "opacity-100" : "opacity-0"
           }`}
         >
@@ -103,10 +103,7 @@ export function ExpandMode({
             className="absolute inset-0"
           >
             <img
-              src={getImageUrl(
-                movie.posterPath || movie.backdropPath,
-                "w500"
-              )}
+              src={getImageUrl(movie.posterPath || movie.backdropPath, "w500")}
               alt={movie.title}
               className="h-full w-full rounded-none object-cover"
             />
@@ -145,7 +142,9 @@ export function ExpandMode({
             <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
               <ActionButtons movie={movie} onTrackClick={trackClick} />
 
-              {progress !== undefined && <LabeledProgressBar progress={progress} />}
+              {progress !== undefined && (
+                <LabeledProgressBar progress={progress} />
+              )}
 
               <MetadataRow movie={movie} />
 

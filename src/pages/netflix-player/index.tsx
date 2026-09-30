@@ -6,7 +6,10 @@ import {
 } from "@/pages/movie-detail/hooks/use-movie-detail"
 import { useSources } from "./hooks/use-sources"
 import { PlayerShell } from "./partials/player-shell"
-import { MoviePendingSkeleton, SourceLoadingOverlay } from "./partials/loading-animations"
+import {
+  MoviePendingSkeleton,
+  SourceLoadingOverlay,
+} from "./partials/loading-animations"
 import { getBackdropUrl as getBdUrl } from "@/helpers/image-url"
 import { recordAnalyticsEvent } from "@/api/analytics.api"
 import { useAuthStore } from "@/stores/auth-store"
@@ -35,7 +38,9 @@ export default function NetflixPlayerPage() {
   const { user } = useAuthStore()
 
   // Generate an ephemeral guest ID if user is not signed in
-  const [guestId] = useState(() => "guest-" + Math.random().toString(36).slice(2, 9))
+  const [guestId] = useState(
+    () => "guest-" + Math.random().toString(36).slice(2, 9)
+  )
 
   const {
     data: movie,
@@ -99,7 +104,9 @@ export default function NetflixPlayerPage() {
   if (movieError || !movie) {
     return (
       <div className="fixed inset-0 flex flex-col items-center justify-center gap-4 bg-black">
-        <span className="material-symbols-outlined !text-[40px] text-red-400">warning</span>
+        <span className="material-symbols-outlined !text-[40px] text-red-400">
+          warning
+        </span>
         <p className="font-semibold text-white">Could not load details</p>
         <Link
           to="/$type/$id"
@@ -117,7 +124,9 @@ export default function NetflixPlayerPage() {
   if (sourcesError) {
     return (
       <div className="fixed inset-0 flex flex-col items-center justify-center gap-4 bg-black px-6">
-        <span className="material-symbols-outlined !text-[48px] text-red-400">dns_off</span>
+        <span className="material-symbols-outlined !text-[48px] text-red-400">
+          dns_off
+        </span>
         <h2 className="text-center text-xl font-bold text-white">
           All providers failed
         </h2>

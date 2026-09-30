@@ -44,12 +44,16 @@ export function useContinueWatching(): {
       )
 
     if (!syncEnabled || !user) {
-      return filter(local).sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 20)
+      return filter(local)
+        .sort((a, b) => b.updatedAt - a.updatedAt)
+        .slice(0, 20)
     }
 
     const cloud = cloudQuery.data ?? []
     const merged = mergeWatchHistory(local, cloud)
-    return filter(merged).sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 20)
+    return filter(merged)
+      .sort((a, b) => b.updatedAt - a.updatedAt)
+      .slice(0, 20)
   })()
 
   // Always fetch fresh details from TMDB for every entry

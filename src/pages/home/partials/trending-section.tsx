@@ -48,13 +48,17 @@ export function TrendingSection({
             onClick={() => scroll("left")}
             className="rounded border border-white/10 bg-white/5 p-2 text-gray-400 transition-colors hover:bg-white/10 hover:text-white"
           >
-            <span className="material-symbols-outlined !text-[20px] ">chevron_left</span>
+            <span className="material-symbols-outlined !text-[20px]">
+              chevron_left
+            </span>
           </button>
           <button
             onClick={() => scroll("right")}
             className="rounded border border-white/10 bg-white/5 p-2 text-gray-400 transition-colors hover:bg-white/10 hover:text-white"
           >
-            <span className="material-symbols-outlined !text-[20px] ">chevron_right</span>
+            <span className="material-symbols-outlined !text-[20px]">
+              chevron_right
+            </span>
           </button>
         </div>
       </div>

@@ -1,4 +1,4 @@
-import { useRef, useState, useMemo } from "react"
+import { useRef, useState, useMemo, useEffect } from "react"
 import { motion } from "motion/react"
 import { useTvSeasonEpisodes } from "@/pages/movie-detail/hooks/use-movie-detail"
 import { getImageUrl } from "@/helpers/image-url"
@@ -41,6 +41,24 @@ export function EpisodesDrawer({
     tvId,
     selectedSeason
   )
+
+  // Auto-scroll the carousel so the episode currently playing sits at the
+  // left edge of the viewport instead of off-screen to the right.
+  useEffect(() => {
+    if (isPending || !seasonDetail) return
+    if (selectedSeason !== currentSeason) return
+    const node = carouselRef.current
+    if (!node) return
+    const target = node.querySelector<HTMLElement>(
+      `[data-episode="${currentEpisode}"]`
+    )
+    if (!target) return
+    const paddingLeft = parseFloat(getComputedStyle(node).paddingLeft) || 0
+    const nodeRect = node.getBoundingClientRect()
+    const cardRect = target.getBoundingClientRect()
+    const left = node.scrollLeft + (cardRect.left - nodeRect.left) - paddingLeft
+    node.scrollTo({ left, behavior: "smooth" })
+  }, [isPending, seasonDetail, selectedSeason, currentSeason, currentEpisode])
 
   const handleSelectEpisode = (epNum: number) => {
     void navigate({
@@ -111,7 +129,9 @@ export function EpisodesDrawer({
             className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white/70 transition-colors hover:bg-white/20 hover:text-white"
             aria-label="Close episodes drawer"
           >
-            <span className="material-symbols-outlined !text-[16px] ">close</span>
+            <span className="material-symbols-outlined !text-[16px]">
+              close
+            </span>
           </button>
         </div>
 
@@ -164,6 +184,7 @@ export function EpisodesDrawer({
                 return (
                   <div
                     key={ep.id}
+                    data-episode={ep.episode_number}
                     onClick={() => handleSelectEpisode(ep.episode_number)}
                     className={`flex w-60 shrink-0 cursor-pointer flex-col overflow-hidden rounded-xl border transition-all hover:scale-[1.02] md:w-64 ${
                       isCurrent
@@ -202,7 +223,10 @@ export function EpisodesDrawer({
                       {/* Playing Badge */}
                       {isCurrent && (
                         <span className="absolute top-2 right-2 flex items-center gap-1 rounded-md bg-primary/90 px-2 py-0.5 text-[10px] font-extrabold text-white shadow-md">
-                          <span className="material-symbols-outlined !text-[12px]">check</span> PLAYING
+                          <span className="material-symbols-outlined !text-[12px]">
+                            check
+                          </span>{" "}
+                          PLAYING
                         </span>
                       )}
                     </div>

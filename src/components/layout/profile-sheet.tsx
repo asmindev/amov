@@ -41,10 +41,10 @@ export function ProfileSheet({
 
   const currentLang =
     typeof window !== "undefined"
-      ? localStorage.getItem("app-language") || "en-US"
-      : "en-US"
+      ? localStorage.getItem("app-language") || "id-ID"
+      : "id-ID"
   const toggleLanguage = () => {
-    const nextLang = currentLang === "en-US" ? "id-ID" : "en-US"
+    const nextLang = currentLang === "id-ID" ? "en-US" : "id-ID"
     localStorage.setItem("app-language", nextLang)
     window.location.reload()
   }
@@ -88,7 +88,9 @@ export function ProfileSheet({
               >
                 {syncing ? (
                   <>
-                    <span className="material-symbols-outlined !text-[16px] animate-spin">progress_activity</span>{" "}
+                    <span className="material-symbols-outlined animate-spin !text-[16px]">
+                      progress_activity
+                    </span>{" "}
                     Syncing...
                   </>
                 ) : syncEnabled ? (
@@ -131,7 +133,9 @@ export function ProfileSheet({
             onClick={toggleLanguage}
             className="flex items-center justify-center gap-2 rounded-lg border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-white/10"
           >
-            <span className="material-symbols-outlined !text-[16px]">language</span>
+            <span className="material-symbols-outlined !text-[16px]">
+              language
+            </span>
             Language: {currentLang === "en-US" ? "EN" : "ID"}
           </button>
         </div>

@@ -23,7 +23,7 @@ export function SkipIndicator({ skipIndicator }: SkipIndicatorProps) {
               : "md:justify-start md:pl-32"
           }`}
         >
-          <div className="flex flex-col items-center gap-2 rounded-full px-6 py-5 text-white backdrop-blur-xs border border-white/20 bg-black/10">
+          <div className="flex flex-col items-center gap-2 rounded-full border border-white/20 bg-black/10 px-6 py-5 text-white backdrop-blur-xs">
             <span className="text-sm font-bold tracking-wider uppercase">
               {skipIndicator.type === "forward" ? "+10 s" : "-10 s"}
             </span>

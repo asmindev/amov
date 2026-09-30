@@ -12,9 +12,7 @@ export function TopClickedCard({ data }: TopClickedCardProps) {
     <Card>
       <CardHeader>
         <div className="flex items-center gap-2">
-          <span className="material-symbols-outlined text-blue-500">
-            movie
-          </span>
+          <span className="material-symbols-outlined text-blue-500">movie</span>
           <CardTitle>Top Clicked Movies</CardTitle>
         </div>
       </CardHeader>
@@ -39,7 +37,10 @@ export function TopClickedCard({ data }: TopClickedCardProps) {
                       {item.type}
                     </Badge>
                   </div>
-                  <Badge variant="secondary" className="shrink-0 bg-blue-500/10 font-bold text-blue-400">
+                  <Badge
+                    variant="secondary"
+                    className="shrink-0 bg-blue-500/10 font-bold text-blue-400"
+                  >
                     {item.count} clicks
                   </Badge>
                 </div>

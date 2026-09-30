@@ -12,7 +12,7 @@ export function StatSummaryCards({ data, period }: StatSummaryCardsProps) {
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between">
-            <CardTitle className="text-xs font-semibold tracking-wider uppercase text-neutral-400">
+            <CardTitle className="text-xs font-semibold tracking-wider text-neutral-400 uppercase">
               Total Page Visits
             </CardTitle>
             <span className="material-symbols-outlined text-blue-400">
@@ -37,7 +37,7 @@ export function StatSummaryCards({ data, period }: StatSummaryCardsProps) {
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between">
-            <CardTitle className="text-xs font-semibold tracking-wider uppercase text-neutral-400">
+            <CardTitle className="text-xs font-semibold tracking-wider text-neutral-400 uppercase">
               Total Media Played
             </CardTitle>
             <span className="material-symbols-outlined text-emerald-400">
@@ -58,7 +58,7 @@ export function StatSummaryCards({ data, period }: StatSummaryCardsProps) {
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between">
-            <CardTitle className="text-xs font-semibold tracking-wider uppercase text-neutral-400">
+            <CardTitle className="text-xs font-semibold tracking-wider text-neutral-400 uppercase">
               Total Card Clicks
             </CardTitle>
             <span className="material-symbols-outlined text-amber-400">

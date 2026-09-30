@@ -46,6 +46,8 @@ export interface BottomControlsProps {
   selectedQuality: number
   setSelectedQuality: (q: number) => void
   watchpartyProps?: WatchpartyPopoverProps | null
+  /** Present only for TV when a next episode exists */
+  onNextEpisode?: (() => void) | null
 }
 
 export function BottomControls({
@@ -78,6 +80,7 @@ export function BottomControls({
   selectedQuality,
   setSelectedQuality,
   watchpartyProps,
+  onNextEpisode,
 }: BottomControlsProps) {
   const [syncingFeedback, setSyncingFeedback] = useState(false)
   return (
@@ -151,7 +154,7 @@ export function BottomControls({
           <Button
             variant="ghost"
             size="icon"
-            className="group/btn relative max-md:h-10 max-md:w-10 h-12 w-12 scale-95 rounded-full text-on-surface hover:bg-white/10 hover:text-white focus:outline-none active:scale-90"
+            className="group/btn relative h-12 w-12 scale-95 rounded-full text-on-surface hover:bg-white/10 hover:text-white focus:outline-none active:scale-90 max-md:h-10 max-md:w-10"
             onClick={togglePlay}
           >
             <span
@@ -207,12 +210,10 @@ export function BottomControls({
             <Button
               variant="ghost"
               size="icon"
-              className="max-md:h-9 max-md:w-9 h-10 w-10 scale-95 rounded-full text-on-surface-variant hover:bg-white/10 hover:text-white active:scale-90"
+              className="h-10 w-10 scale-95 rounded-full text-on-surface-variant hover:bg-white/10 hover:text-white active:scale-90 max-md:h-9 max-md:w-9"
               onClick={toggleMute}
             >
-              <span
-                className="material-symbols-outlined text-2xl md:text-4xl!"
-              >
+              <span className="material-symbols-outlined text-2xl md:text-4xl!">
                 {muted || volume === 0
                   ? "volume_off"
                   : volume < 0.5
@@ -242,12 +243,32 @@ export function BottomControls({
 
         {/* Right Controls */}
         <div className="flex items-center gap-control-gap">
+          {/* Next Episode Button (TV only, when a next episode exists) */}
+          {onNextEpisode && (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="group/btn relative h-10 w-10 scale-95 rounded-full text-secondary transition-all duration-200 hover:bg-white/10 hover:text-white active:scale-90 max-md:h-9 max-md:w-9"
+              onClick={(e) => {
+                e.stopPropagation()
+                onNextEpisode()
+              }}
+            >
+              <span className="material-symbols-outlined text-2xl md:text-4xl!">
+                skip_next
+              </span>
+              <span className="text-label-sm pointer-events-none absolute -top-10 left-1/2 -translate-x-1/2 rounded bg-[#222222] px-2 py-1 font-label-sm whitespace-nowrap text-[#e2e2e2] opacity-0 transition-opacity group-hover/btn:opacity-100">
+                Next episode
+              </span>
+            </Button>
+          )}
+
           {/* Episodes Button (Only for TV Shows) */}
           {mediaType === "tv" && (
             <Button
               variant="ghost"
               size="icon"
-              className={`group/btn relative flex max-md:h-9 max-md:w-9 h-10 w-10 scale-95 flex-col items-center justify-center rounded-full transition-all duration-200 hover:bg-white/10 active:scale-90 ${
+              className={`group/btn relative flex h-10 w-10 scale-95 flex-col items-center justify-center rounded-full transition-all duration-200 hover:bg-white/10 active:scale-90 max-md:h-9 max-md:w-9 ${
                 openMenu === "episodes"
                   ? "text-primary"
                   : "text-secondary hover:text-white"
@@ -257,9 +278,7 @@ export function BottomControls({
                 setOpenMenu(openMenu === "episodes" ? null : "episodes")
               }}
             >
-              <span
-                className="material-symbols-outlined text-2xl md:text-4xl!"
-              >
+              <span className="material-symbols-outlined text-2xl md:text-4xl!">
                 video_library
               </span>
               <span className="text-label-sm pointer-events-none absolute -top-10 left-1/2 -translate-x-1/2 rounded bg-[#222222] px-2 py-1 font-label-sm whitespace-nowrap text-[#e2e2e2] opacity-0 transition-opacity group-hover/btn:opacity-100">
@@ -280,15 +299,13 @@ export function BottomControls({
           <Button
             variant="ghost"
             size="icon"
-            className={`group/btn relative flex max-md:h-9 max-md:w-9 h-10 w-10 scale-95 flex-col items-center justify-center rounded-full transition-all duration-200 hover:bg-white/10 active:scale-90 ${openMenu === "settings" || selectedSub ? "text-on-surface" : "text-secondary hover:text-white"}`}
+            className={`group/btn relative flex h-10 w-10 scale-95 flex-col items-center justify-center rounded-full transition-all duration-200 hover:bg-white/10 active:scale-90 max-md:h-9 max-md:w-9 ${openMenu === "settings" || selectedSub ? "text-on-surface" : "text-secondary hover:text-white"}`}
             onClick={(e) => {
               e.stopPropagation()
               setOpenMenu(openMenu === "settings" ? null : "settings")
             }}
           >
-            <span
-              className="material-symbols-outlined text-2xl md:text-4xl!"
-            >
+            <span className="material-symbols-outlined text-2xl md:text-4xl!">
               settings
             </span>
             <span className="text-label-sm pointer-events-none absolute -top-10 left-1/2 -translate-x-1/2 rounded bg-[#222222] px-2 py-1 font-label-sm whitespace-nowrap text-[#e2e2e2] opacity-0 transition-opacity group-hover/btn:opacity-100">
@@ -303,7 +320,7 @@ export function BottomControls({
             <Button
               variant="ghost"
               size="sm"
-              className={`group/btn relative flex h-8 items-center gap-1.5 rounded-full px-2.5 text-[11px] font-black uppercase tracking-wider transition-all active:scale-95 ${
+              className={`group/btn relative flex h-8 items-center gap-1.5 rounded-full px-2.5 text-[11px] font-black tracking-wider uppercase transition-all active:scale-95 ${
                 watchpartyProps.status === "subscribed"
                   ? "bg-red-600/90 text-white shadow-lg shadow-red-600/20 hover:bg-red-500"
                   : "bg-white/10 text-gray-400 hover:bg-white/20 hover:text-white"
@@ -336,12 +353,10 @@ export function BottomControls({
           <Button
             variant="ghost"
             size="icon"
-            className="group/btn relative max-md:ml-0 ml-4 max-md:h-9 max-md:w-9 h-10 w-10 scale-95 flex flex-col items-center justify-center rounded-full text-secondary transition-all duration-200 hover:bg-white/10 hover:text-white active:scale-90"
+            className="group/btn relative ml-4 flex h-10 w-10 scale-95 flex-col items-center justify-center rounded-full text-secondary transition-all duration-200 hover:bg-white/10 hover:text-white active:scale-90 max-md:ml-0 max-md:h-9 max-md:w-9"
             onClick={toggleFullscreen}
           >
-            <span
-              className="material-symbols-outlined text-2xl md:text-4xl!"
-            >
+            <span className="material-symbols-outlined text-2xl md:text-4xl!">
               {fullscreen ? "fullscreen_exit" : "fullscreen"}
             </span>
             <span className="text-label-sm pointer-events-none absolute -top-10 left-1/2 -translate-x-1/2 rounded bg-[#222222] px-2 py-1 font-label-sm whitespace-nowrap text-[#e2e2e2] opacity-0 transition-opacity group-hover/btn:opacity-100">

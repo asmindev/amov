@@ -1,4 +1,10 @@
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card"
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+} from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import {
   Table,
@@ -64,7 +70,10 @@ export function WatchActivityTable({ data }: WatchActivityTableProps) {
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={4} className="py-6 text-center text-neutral-500">
+                <TableCell
+                  colSpan={4}
+                  className="py-6 text-center text-neutral-500"
+                >
                   No logged-in user watch activity recorded yet.
                 </TableCell>
               </TableRow>

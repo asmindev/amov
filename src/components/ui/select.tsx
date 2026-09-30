@@ -46,7 +46,9 @@ function SelectTrigger({
       {children}
       <SelectPrimitive.Icon
         render={
-          <span className="material-symbols-outlined !text-[16px] pointer-events-none text-muted-foreground">expand_more</span>
+          <span className="material-symbols-outlined pointer-events-none !text-[16px] text-muted-foreground">
+            expand_more
+          </span>
         }
       />
     </SelectPrimitive.Trigger>
@@ -130,7 +132,9 @@ function SelectItem({
           <span className="pointer-events-none absolute right-2 flex size-4 items-center justify-center" />
         }
       >
-        <span className="material-symbols-outlined !text-[16px] pointer-events-none">check</span>
+        <span className="material-symbols-outlined pointer-events-none !text-[16px]">
+          check
+        </span>
       </SelectPrimitive.ItemIndicator>
     </SelectPrimitive.Item>
   )
@@ -162,7 +166,9 @@ function SelectScrollUpButton({
       )}
       {...props}
     >
-      <span className="material-symbols-outlined !text-[16px] ">expand_less</span>
+      <span className="material-symbols-outlined !text-[16px]">
+        expand_less
+      </span>
     </SelectPrimitive.ScrollUpArrow>
   )
 }
@@ -180,7 +186,9 @@ function SelectScrollDownButton({
       )}
       {...props}
     >
-      <span className="material-symbols-outlined !text-[16px] ">expand_more</span>
+      <span className="material-symbols-outlined !text-[16px]">
+        expand_more
+      </span>
     </SelectPrimitive.ScrollDownArrow>
   )
 }

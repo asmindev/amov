@@ -74,7 +74,13 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
       if (error || !data.user) {
         await client.auth.signOut()
-        set({ user: null, session: null, role: null, isLoading: false, syncEnabled: false })
+        set({
+          user: null,
+          session: null,
+          role: null,
+          isLoading: false,
+          syncEnabled: false,
+        })
         return
       }
 
@@ -89,13 +95,25 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
       client.auth.onAuthStateChange(async (event, session) => {
         if (event === "SIGNED_OUT" || !session) {
-          set({ session: null, user: null, role: null, isLoading: false, syncEnabled: false })
+          set({
+            session: null,
+            user: null,
+            role: null,
+            isLoading: false,
+            syncEnabled: false,
+          })
         } else {
           const { data: userData, error: userError } =
             await client.auth.getUser()
           if (userError || !userData.user) {
             await client.auth.signOut()
-            set({ session: null, user: null, role: null, isLoading: false, syncEnabled: false })
+            set({
+              session: null,
+              user: null,
+              role: null,
+              isLoading: false,
+              syncEnabled: false,
+            })
           } else {
             const userRole = await fetchUserRole(userData.user.id)
             set({
@@ -155,6 +173,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     if (!supabase) return
     set({ isLoading: true })
     await supabase.auth.signOut()
-    set({ user: null, session: null, role: null, isLoading: false, syncEnabled: false })
+    set({
+      user: null,
+      session: null,
+      role: null,
+      isLoading: false,
+      syncEnabled: false,
+    })
   },
 }))

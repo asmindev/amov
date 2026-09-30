@@ -23,7 +23,10 @@ export function AdminHeader({
           <h1 className="font-heading text-2xl font-bold tracking-tight text-white md:text-3xl">
             Admin Analytics Dashboard
           </h1>
-          <Badge variant="destructive" className="text-[10px] font-black tracking-wider uppercase">
+          <Badge
+            variant="destructive"
+            className="text-[10px] font-black tracking-wider uppercase"
+          >
             ADMIN
           </Badge>
         </div>

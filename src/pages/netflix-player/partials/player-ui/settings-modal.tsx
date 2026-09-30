@@ -16,7 +16,7 @@ export function SettingsModal(props: SettingsModalProps) {
       animate={{ x: 0 }}
       exit={{ x: "100%" }}
       transition={{ type: "spring", damping: 25, stiffness: 250 }}
-      className="pointer-events-auto fixed top-0 right-0 z-50 flex h-full w-full max-w-sm flex-col border-l border-white/15 bg-black/75 p-4 text-white shadow-2xl backdrop-blur-xl md:w-96"
+      className="pointer-events-auto fixed top-14 right-2 bottom-32 z-30 flex h-auto max-h-[calc(100vh-8.5rem)] w-[calc(100vw-1rem)] max-w-xs flex-col rounded-xl border border-white/15 bg-black/90 p-3 text-white shadow-2xl backdrop-blur-xl sm:right-4 sm:max-w-sm md:top-20 md:bottom-36 md:max-h-[calc(100vh-10rem)] md:w-96 md:rounded-2xl md:p-4"
       onClick={(e) => e.stopPropagation()}
     >
       {/* Header */}
@@ -29,7 +29,7 @@ export function SettingsModal(props: SettingsModalProps) {
           onClick={() => props.setOpenMenu(null)}
           className="flex h-7 w-7 items-center justify-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white"
         >
-          <span className="material-symbols-outlined !text-[18px]">close</span>
+          <span className="material-symbols-outlined text-[18px]!">close</span>
         </button>
       </div>
 

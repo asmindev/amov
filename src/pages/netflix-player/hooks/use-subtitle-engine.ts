@@ -105,10 +105,7 @@ function parseCues(text: string): ParsedCue[] {
       i++
     }
 
-    const text = textLines
-      .join("\n")
-      .replace(HTML_TAG_RE, "")
-      .trim()
+    const text = textLines.join("\n").replace(HTML_TAG_RE, "").trim()
     if (text) {
       cues.push({ start, end, text })
     }
@@ -127,30 +124,27 @@ function shiftTimestamps(text: string, offset: number): string {
     .replace(COMMA_DOT_RE, "$1.$2")
     .replace(COMMA_MMSS_RE, "$1.$2")
   if (offset === 0) return normalized
-  return normalized.replace(
-    TIMESTAMP_SHIFT_RE,
-    (_match, h, m, s, ms) => {
-      const hours = h ? parseFloat(h) : 0
-      const mins = parseInt(m)
-      const secs = parseInt(s)
-      const millis = parseInt(ms)
-      let totalSeconds = hours * 3600 + mins * 60 + secs + millis / 1000
-      totalSeconds += offset
-      if (totalSeconds < 0) totalSeconds = 0
+  return normalized.replace(TIMESTAMP_SHIFT_RE, (_match, h, m, s, ms) => {
+    const hours = h ? parseFloat(h) : 0
+    const mins = parseInt(m)
+    const secs = parseInt(s)
+    const millis = parseInt(ms)
+    let totalSeconds = hours * 3600 + mins * 60 + secs + millis / 1000
+    totalSeconds += offset
+    if (totalSeconds < 0) totalSeconds = 0
 
-      const outH = Math.floor(totalSeconds / 3600)
-      const outM = Math.floor((totalSeconds % 3600) / 60)
-      const outS = Math.floor(totalSeconds % 60)
-      const outMs = Math.floor(Math.round((totalSeconds % 1) * 1000))
+    const outH = Math.floor(totalSeconds / 3600)
+    const outM = Math.floor((totalSeconds % 3600) / 60)
+    const outS = Math.floor(totalSeconds % 60)
+    const outMs = Math.floor(Math.round((totalSeconds % 1) * 1000))
 
-      const pad = (n: number, len = 2) => String(n).padStart(len, "0")
-      if (h || outH > 0) {
-        return `${pad(outH)}:${pad(outM)}:${pad(outS)}.${pad(outMs, 3)}`
-      } else {
-        return `${pad(outM)}:${pad(outS)}.${pad(outMs, 3)}`
-      }
+    const pad = (n: number, len = 2) => String(n).padStart(len, "0")
+    if (h || outH > 0) {
+      return `${pad(outH)}:${pad(outM)}:${pad(outS)}.${pad(outMs, 3)}`
+    } else {
+      return `${pad(outM)}:${pad(outS)}.${pad(outMs, 3)}`
     }
-  )
+  })
 }
 
 /**

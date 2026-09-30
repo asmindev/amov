@@ -108,20 +108,32 @@ export function usePlayerController(
         if (!v) return
         v.volume = vol
         v.muted = vol === 0
-        dispatchInternal({ type: "VOLUME_CHANGE", volume: vol, muted: vol === 0 })
+        dispatchInternal({
+          type: "VOLUME_CHANGE",
+          volume: vol,
+          muted: vol === 0,
+        })
       },
       toggleMute: () => {
         const v = videoRef.current
         if (!v) return
         v.muted = !v.muted
-        dispatchInternal({ type: "VOLUME_CHANGE", volume: v.volume, muted: v.muted })
+        dispatchInternal({
+          type: "VOLUME_CHANGE",
+          volume: v.volume,
+          muted: v.muted,
+        })
       },
-      setQuality: (i: number) => dispatchInternal({ type: "SET_QUALITY", index: i }),
-      setSub: (url: string | null) => dispatchInternal({ type: "SET_SUB", url }),
+      setQuality: (i: number) =>
+        dispatchInternal({ type: "SET_QUALITY", index: i }),
+      setSub: (url: string | null) =>
+        dispatchInternal({ type: "SET_SUB", url }),
       setMenu: (open) => dispatchInternal({ type: "SET_MENU", open }),
       setHoverX: (x) => dispatchInternal({ type: "SET_HOVER", x }),
-      setDragging: (d) => dispatchInternal({ type: "SET_DRAGGING", dragging: d }),
-      setVolSlider: (show) => dispatchInternal({ type: "SET_VOL_SLIDER", show }),
+      setDragging: (d) =>
+        dispatchInternal({ type: "SET_DRAGGING", dragging: d }),
+      setVolSlider: (show) =>
+        dispatchInternal({ type: "SET_VOL_SLIDER", show }),
       showUI: () => {
         dispatchInternal({ type: "SHOW_UI", visible: true })
       },
@@ -137,7 +149,11 @@ export function usePlayerController(
       },
       toggleFullscreen: () => {
         // Handled by useFullscreen hook, dispatch from there
-        dispatchInternal({ type: "SET_FULLSCREEN", fullscreen: false, iosNativeFullscreen: false })
+        dispatchInternal({
+          type: "SET_FULLSCREEN",
+          fullscreen: false,
+          iosNativeFullscreen: false,
+        })
       },
       dispatch: dispatchInternal,
     }),

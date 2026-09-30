@@ -32,9 +32,7 @@ export function PopupMetadataRow({ movie }: { movie: Movie }) {
         {movie.mediaType === "tv" ? "TV" : "Movie"}
       </span>
       <span>{formatYear(movie.releaseDate)}</span>
-      <span className="text-yellow-500">
-        ★ {movie.voteAverage.toFixed(1)}
-      </span>
+      <span className="text-yellow-500">★ {movie.voteAverage.toFixed(1)}</span>
     </div>
   )
 }

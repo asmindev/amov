@@ -36,9 +36,13 @@ export function SearchItem({
         ) : (
           <div className="flex h-full w-full items-center justify-center">
             {item.mediaType === "movie" ? (
-              <span className="material-symbols-outlined !text-[16px] text-white/20">movie</span>
+              <span className="material-symbols-outlined !text-[16px] text-white/20">
+                movie
+              </span>
             ) : (
-              <span className="material-symbols-outlined !text-[16px] text-white/20">tv</span>
+              <span className="material-symbols-outlined !text-[16px] text-white/20">
+                tv
+              </span>
             )}
           </div>
         )}
@@ -64,7 +68,9 @@ export function SearchItem({
         <div className="mt-0.5 flex items-center gap-3 text-xs text-white/50">
           {showRating && item.voteAverage > 0 && (
             <span className="flex items-center gap-1 text-[#46d369]">
-              <span className="material-symbols-outlined !text-[12px] text-[#46d369]">star</span>
+              <span className="material-symbols-outlined !text-[12px] text-[#46d369]">
+                star
+              </span>
               {item.voteAverage.toFixed(1)}
             </span>
           )}

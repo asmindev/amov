@@ -126,7 +126,11 @@ export function DiscoverFilters({
         {/* Type select */}
         <FilterPill
           label="Type"
-          icon={<span className="material-symbols-outlined !text-[14px] ">movie</span>}
+          icon={
+            <span className="material-symbols-outlined !text-[14px]">
+              movie
+            </span>
+          }
           isActive={selectedType !== "all"}
         >
           <Select
@@ -141,9 +145,13 @@ export function DiscoverFilters({
           >
             <SelectTrigger className="h-8 gap-1.5 rounded-md border-white/10 bg-white/5 px-3 text-xs font-medium transition-all hover:bg-white/10 data-[state=open]:bg-white/10">
               {selectedType === "tv" ? (
-                <span className="material-symbols-outlined !text-[14px] shrink-0 opacity-70">tv</span>
+                <span className="material-symbols-outlined shrink-0 !text-[14px] opacity-70">
+                  tv
+                </span>
               ) : (
-                <span className="material-symbols-outlined !text-[14px] shrink-0 opacity-70">movie</span>
+                <span className="material-symbols-outlined shrink-0 !text-[14px] opacity-70">
+                  movie
+                </span>
               )}
               <SelectValue placeholder="Type">
                 {selectedType === "tv"
@@ -166,7 +174,11 @@ export function DiscoverFilters({
         {/* Genre multi-select */}
         <FilterPill
           label="Genres"
-          icon={<span className="material-symbols-outlined !text-[14px] ">movie</span>}
+          icon={
+            <span className="material-symbols-outlined !text-[14px]">
+              movie
+            </span>
+          }
           isActive={selectedGenres.length > 0}
         >
           <DropdownMenu>
@@ -177,14 +189,18 @@ export function DiscoverFilters({
                   size="sm"
                   className="h-8 gap-1.5 rounded-md border-white/10 bg-white/5 px-3 text-xs font-medium transition-all hover:bg-white/10 data-[state=open]:border-white/20 data-[state=open]:bg-white/10"
                 >
-                  <span className="material-symbols-outlined !text-[14px] opacity-70">movie</span>
+                  <span className="material-symbols-outlined !text-[14px] opacity-70">
+                    movie
+                  </span>
                   Genres
                   {selectedGenres.length > 0 && (
                     <span className="flex h-4 w-4 items-center justify-center rounded-sm bg-primary text-[10px] font-bold text-primary-foreground">
                       {selectedGenres.length}
                     </span>
                   )}
-                  <span className="material-symbols-outlined !text-[12px] opacity-40">expand_more</span>
+                  <span className="material-symbols-outlined !text-[12px] opacity-40">
+                    expand_more
+                  </span>
                 </Button>
               }
             />
@@ -218,7 +234,11 @@ export function DiscoverFilters({
         {/* Year */}
         <FilterPill
           label="Year"
-          icon={<span className="material-symbols-outlined !text-[14px]">calendar_month</span>}
+          icon={
+            <span className="material-symbols-outlined !text-[14px]">
+              calendar_month
+            </span>
+          }
           isActive={!!selectedYear}
         >
           <Select
@@ -228,7 +248,9 @@ export function DiscoverFilters({
             }
           >
             <SelectTrigger className="h-8 gap-1.5 rounded-md border-white/10 bg-white/5 px-3 text-xs font-medium transition-all hover:bg-white/10 data-[state=open]:bg-white/10">
-              <span className="material-symbols-outlined !text-[14px] shrink-0 opacity-70">calendar_month</span>
+              <span className="material-symbols-outlined shrink-0 !text-[14px] opacity-70">
+                calendar_month
+              </span>
               <SelectValue placeholder="Year">
                 {!selectedYear || selectedYear === "all"
                   ? "Year"
@@ -251,7 +273,11 @@ export function DiscoverFilters({
         {/* Country */}
         <FilterPill
           label="Country"
-          icon={<span className="material-symbols-outlined !text-[14px] ">language</span>}
+          icon={
+            <span className="material-symbols-outlined !text-[14px]">
+              language
+            </span>
+          }
           isActive={!!selectedCountry}
         >
           <Select
@@ -261,7 +287,9 @@ export function DiscoverFilters({
             }
           >
             <SelectTrigger className="h-8 gap-1.5 rounded-md border-white/10 bg-white/5 px-3 text-xs font-medium transition-all hover:bg-white/10 data-[state=open]:bg-white/10">
-              <span className="material-symbols-outlined !text-[14px] shrink-0 opacity-70">language</span>
+              <span className="material-symbols-outlined shrink-0 !text-[14px] opacity-70">
+                language
+              </span>
               <SelectValue placeholder="Country">
                 {!selectedCountry || selectedCountry === "all"
                   ? "Country"
@@ -284,7 +312,9 @@ export function DiscoverFilters({
         {/* Providers */}
         <FilterPill
           label="Providers"
-          icon={<span className="material-symbols-outlined !text-[14px] ">tv</span>}
+          icon={
+            <span className="material-symbols-outlined !text-[14px]">tv</span>
+          }
           isActive={selectedProviders.length > 0}
         >
           <DropdownMenu>
@@ -295,14 +325,18 @@ export function DiscoverFilters({
                   size="sm"
                   className="h-8 gap-1.5 rounded-md border-white/10 bg-white/5 px-3 text-xs font-medium transition-all hover:bg-white/10 data-[state=open]:border-white/20 data-[state=open]:bg-white/10"
                 >
-                  <span className="material-symbols-outlined !text-[14px] opacity-70">tv</span>
+                  <span className="material-symbols-outlined !text-[14px] opacity-70">
+                    tv
+                  </span>
                   Streaming
                   {selectedProviders.length > 0 && (
                     <span className="flex h-4 w-4 items-center justify-center rounded-sm bg-primary text-[10px] font-bold text-primary-foreground">
                       {selectedProviders.length}
                     </span>
                   )}
-                  <span className="material-symbols-outlined !text-[12px] opacity-40">expand_more</span>
+                  <span className="material-symbols-outlined !text-[12px] opacity-40">
+                    expand_more
+                  </span>
                 </Button>
               }
             />
@@ -342,7 +376,9 @@ export function DiscoverFilters({
             }
           >
             <SelectTrigger className="h-8 gap-1.5 rounded-md border-white/10 bg-white/5 px-3 text-xs font-medium transition-all hover:bg-white/10 data-[state=open]:bg-white/10">
-              <span className="material-symbols-outlined !text-[14px] shrink-0 opacity-70">swap_vert</span>
+              <span className="material-symbols-outlined shrink-0 !text-[14px] opacity-70">
+                swap_vert
+              </span>
               <SelectValue placeholder="Sort By">
                 {SORT_OPTIONS.find((opt) => opt.value === selectedSortBy)
                   ?.label ?? "Most Popular"}
@@ -397,7 +433,9 @@ export function DiscoverFilters({
                       className="flex items-center gap-1 rounded-md bg-primary/15 px-2.5 py-1 text-[11px] font-medium text-primary ring-1 ring-primary/30 transition-colors hover:bg-primary/25"
                     >
                       {genre.name}
-                      <span className="material-symbols-outlined !text-[12px] ">close</span>
+                      <span className="material-symbols-outlined !text-[12px]">
+                        close
+                      </span>
                     </motion.button>
                   )
                 })}
@@ -413,7 +451,9 @@ export function DiscoverFilters({
                     className="flex items-center gap-1 rounded-md bg-primary/15 px-2.5 py-1 text-[11px] font-medium text-primary ring-1 ring-primary/30 transition-colors hover:bg-primary/25"
                   >
                     {selectedYear}
-                    <span className="material-symbols-outlined !text-[12px] ">close</span>
+                    <span className="material-symbols-outlined !text-[12px]">
+                      close
+                    </span>
                   </motion.button>
                 )}
 
@@ -428,7 +468,9 @@ export function DiscoverFilters({
                     className="flex items-center gap-1 rounded-md bg-primary/15 px-2.5 py-1 text-[11px] font-medium text-primary ring-1 ring-primary/30 transition-colors hover:bg-primary/25"
                   >
                     {COUNTRIES.find((c) => c.code === selectedCountry)?.name}
-                    <span className="material-symbols-outlined !text-[12px] ">close</span>
+                    <span className="material-symbols-outlined !text-[12px]">
+                      close
+                    </span>
                   </motion.button>
                 )}
 
@@ -454,7 +496,9 @@ export function DiscoverFilters({
                       className="flex items-center gap-1 rounded-md bg-primary/15 px-2.5 py-1 text-[11px] font-medium text-primary ring-1 ring-primary/30 transition-colors hover:bg-primary/25"
                     >
                       {provider.name}
-                      <span className="material-symbols-outlined !text-[12px] ">close</span>
+                      <span className="material-symbols-outlined !text-[12px]">
+                        close
+                      </span>
                     </motion.button>
                   )
                 })}
@@ -470,7 +514,9 @@ export function DiscoverFilters({
                     className="flex items-center gap-1 rounded-md bg-primary/15 px-2.5 py-1 text-[11px] font-medium text-primary ring-1 ring-primary/30 transition-colors hover:bg-primary/25"
                   >
                     {selectedType === "tv" ? "TV Series" : "Movie"}
-                    <span className="material-symbols-outlined !text-[12px] ">close</span>
+                    <span className="material-symbols-outlined !text-[12px]">
+                      close
+                    </span>
                   </motion.button>
                 )}
 
@@ -488,7 +534,9 @@ export function DiscoverFilters({
                       SORT_OPTIONS.find((o) => o.value === selectedSortBy)
                         ?.label
                     }
-                    <span className="material-symbols-outlined !text-[12px] ">close</span>
+                    <span className="material-symbols-outlined !text-[12px]">
+                      close
+                    </span>
                   </motion.button>
                 )}
               </AnimatePresence>
@@ -508,7 +556,9 @@ export function DiscoverFilters({
                 }
                 className="h-7 gap-1 rounded-md px-2.5 text-[11px] text-muted-foreground hover:text-white"
               >
-                <span className="material-symbols-outlined !text-[12px] ">close</span>
+                <span className="material-symbols-outlined !text-[12px]">
+                  close
+                </span>
                 Clear all
               </Button>
             </div>

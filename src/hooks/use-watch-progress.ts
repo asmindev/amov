@@ -58,6 +58,23 @@ export function getWatchProgress(
   return all[getStorageKey(type, id)] ?? null
 }
 
+/**
+ * Like getWatchProgress, but for TV only returns the entry when it was
+ * recorded for the requested season/episode — prevents resuming a
+ * previous episode's timestamp in the player.
+ */
+export function getWatchProgressForEpisode(
+  type: string,
+  id: string | number,
+  season?: number,
+  episode?: number
+): WatchProgress | null {
+  const entry = getWatchProgress(type, id)
+  if (!entry) return null
+  if (type !== "tv") return entry
+  return entry.season === season && entry.episode === episode ? entry : null
+}
+
 export function clearWatchProgress(type: string, id: string | number) {
   const all = loadAllProgress()
   delete all[getStorageKey(type, id)]
@@ -88,7 +105,7 @@ export function dismissWatchProgress(type: string, id: string | number) {
 export function useWatchProgressTracker(
   contentType: "movie" | "tv" | "anime",
   contentId: string | number,
-  enabled: boolean,
+  enabled: boolean
 ) {
   const [lastProgress, setLastProgress] = useState<WatchProgress | null>(null)
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)

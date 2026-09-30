@@ -81,12 +81,18 @@ export function useWatchpartyRealtime({
     }) => {
       if (disposed) return
       const p = payload.payload
-      console.log("[Watchparty Realtime] Received broadcast event:", payload.event, p)
+      console.log(
+        "[Watchparty Realtime] Received broadcast event:",
+        payload.event,
+        p
+      )
       if (!p || p.senderId === userId) return
 
       if (typeof p.currentTime === "number") {
         const peerTime = p.currentTime
-        setMaxPeerTime((prev) => (prev === null ? peerTime : Math.max(prev, peerTime)))
+        setMaxPeerTime((prev) =>
+          prev === null ? peerTime : Math.max(prev, peerTime)
+        )
       }
 
       switch (payload.event) {
@@ -137,7 +143,10 @@ export function useWatchpartyRealtime({
         case "sync_state":
           // Newly joined viewer receives current state from an existing peer
           if (typeof p.currentTime === "number" && onSyncStateRef.current) {
-            console.log("[Watchparty Realtime] Applying sync_state from peer:", p)
+            console.log(
+              "[Watchparty Realtime] Applying sync_state from peer:",
+              p
+            )
             onSyncStateRef.current(p.currentTime, !!p.playing)
           }
           break
@@ -159,10 +168,7 @@ export function useWatchpartyRealtime({
 
     const handlePresenceSync = () => {
       if (disposed) return
-      const state = channel.presenceState() as Record<
-        string,
-        TrackedPresence[]
-      >
+      const state = channel.presenceState() as Record<string, TrackedPresence[]>
       const members: WatchpartyMember[] = Object.values(state).flatMap(
         (presences) =>
           presences.map((presence) => ({
@@ -208,7 +214,9 @@ export function useWatchpartyRealtime({
 
         requestSyncTimer = setTimeout(() => {
           if (disposed || !channelRef.current) return
-          console.log("[Watchparty Realtime] Requesting initial sync from peers...")
+          console.log(
+            "[Watchparty Realtime] Requesting initial sync from peers..."
+          )
           void channelRef.current
             .send({
               type: "broadcast",
@@ -228,7 +236,8 @@ export function useWatchpartyRealtime({
 
     // Periodic heartbeat broadcast to update current playback timestamp across peers
     const heartbeatTimer = setInterval(() => {
-      if (disposed || !channelRef.current || !getPlaybackSnapshotRef.current) return
+      if (disposed || !channelRef.current || !getPlaybackSnapshotRef.current)
+        return
       const snap = getPlaybackSnapshotRef.current()
       if (snap.playing && snap.currentTime > 0) {
         void channelRef.current
@@ -264,14 +273,19 @@ export function useWatchpartyRealtime({
   const sendPlay = useCallback(
     (currentTime?: number) => {
       if (!channelRef.current || !userId) return
-      console.log("[Watchparty Realtime] Sending broadcast: PLAY", { userId, currentTime })
+      console.log("[Watchparty Realtime] Sending broadcast: PLAY", {
+        userId,
+        currentTime,
+      })
       void channelRef.current
         .send({
           type: "broadcast",
           event: "play",
           payload: { senderId: userId, t: Date.now(), currentTime },
         })
-        .catch((err) => console.error("[Watchparty Realtime] Error sending PLAY:", err))
+        .catch((err) =>
+          console.error("[Watchparty Realtime] Error sending PLAY:", err)
+        )
     },
     [userId]
   )
@@ -279,14 +293,19 @@ export function useWatchpartyRealtime({
   const sendPause = useCallback(
     (currentTime?: number) => {
       if (!channelRef.current || !userId) return
-      console.log("[Watchparty Realtime] Sending broadcast: PAUSE", { userId, currentTime })
+      console.log("[Watchparty Realtime] Sending broadcast: PAUSE", {
+        userId,
+        currentTime,
+      })
       void channelRef.current
         .send({
           type: "broadcast",
           event: "pause",
           payload: { senderId: userId, t: Date.now(), currentTime },
         })
-        .catch((err) => console.error("[Watchparty Realtime] Error sending PAUSE:", err))
+        .catch((err) =>
+          console.error("[Watchparty Realtime] Error sending PAUSE:", err)
+        )
     },
     [userId]
   )
@@ -294,14 +313,19 @@ export function useWatchpartyRealtime({
   const sendSeek = useCallback(
     (currentTime: number) => {
       if (!channelRef.current || !userId) return
-      console.log("[Watchparty Realtime] Sending broadcast: SEEK", { userId, currentTime })
+      console.log("[Watchparty Realtime] Sending broadcast: SEEK", {
+        userId,
+        currentTime,
+      })
       void channelRef.current
         .send({
           type: "broadcast",
           event: "seek",
           payload: { senderId: userId, t: Date.now(), currentTime },
         })
-        .catch((err) => console.error("[Watchparty Realtime] Error sending SEEK:", err))
+        .catch((err) =>
+          console.error("[Watchparty Realtime] Error sending SEEK:", err)
+        )
     },
     [userId]
   )
@@ -319,7 +343,8 @@ export function useWatchpartyRealtime({
   }, [userId])
 
   const isSynced = useMemo(() => {
-    if (peers.length === 0 || maxPeerTime === null || !getPlaybackSnapshot) return true
+    if (peers.length === 0 || maxPeerTime === null || !getPlaybackSnapshot)
+      return true
     const snap = getPlaybackSnapshot()
     return Math.abs(snap.currentTime - maxPeerTime) <= 2.5
   }, [peers.length, maxPeerTime, getPlaybackSnapshot])
@@ -335,6 +360,15 @@ export function useWatchpartyRealtime({
       isSynced,
       maxPeerTime,
     }),
-    [peers, status, sendPlay, sendPause, sendSeek, requestSync, isSynced, maxPeerTime]
+    [
+      peers,
+      status,
+      sendPlay,
+      sendPause,
+      sendSeek,
+      requestSync,
+      isSynced,
+      maxPeerTime,
+    ]
   )
 }

@@ -47,7 +47,11 @@ export function useRemoteVideo({
     (t?: number) => {
       const v = videoRef.current
       if (!v) return
-      if (typeof t === "number" && isFinite(t) && Math.abs(v.currentTime - t) > 1.5) {
+      if (
+        typeof t === "number" &&
+        isFinite(t) &&
+        Math.abs(v.currentTime - t) > 1.5
+      ) {
         applyRemoteSeek(t)
       }
       if (v.paused) {
@@ -62,7 +66,11 @@ export function useRemoteVideo({
     (t?: number) => {
       const v = videoRef.current
       if (!v) return
-      if (typeof t === "number" && isFinite(t) && Math.abs(v.currentTime - t) > 1.5) {
+      if (
+        typeof t === "number" &&
+        isFinite(t) &&
+        Math.abs(v.currentTime - t) > 1.5
+      ) {
         applyRemoteSeek(t)
       }
       if (!v.paused) {
@@ -73,5 +81,10 @@ export function useRemoteVideo({
     [videoRef, applyRemoteSeek]
   )
 
-  return { applyRemotePlay, applyRemotePause, applyRemoteSeek, remoteAppliedRef }
+  return {
+    applyRemotePlay,
+    applyRemotePause,
+    applyRemoteSeek,
+    remoteAppliedRef,
+  }
 }

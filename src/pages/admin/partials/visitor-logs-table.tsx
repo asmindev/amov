@@ -1,4 +1,10 @@
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card"
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+} from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import {
   Table,
@@ -57,9 +63,7 @@ export function VisitorLogsTable({ data }: VisitorLogsTableProps) {
                     {visit.path}
                   </TableCell>
                   <TableCell>
-                    <Badge className="uppercase">
-                      {visit.deviceType}
-                    </Badge>
+                    <Badge className="uppercase">{visit.deviceType}</Badge>
                   </TableCell>
                   <TableCell>
                     <Badge className="bg-blue-500/10 font-bold text-blue-400 uppercase">
@@ -76,7 +80,10 @@ export function VisitorLogsTable({ data }: VisitorLogsTableProps) {
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={6} className="py-6 text-center text-neutral-500">
+                <TableCell
+                  colSpan={6}
+                  className="py-6 text-center text-neutral-500"
+                >
                   No visitor logs recorded yet.
                 </TableCell>
               </TableRow>
