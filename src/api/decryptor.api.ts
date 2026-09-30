@@ -199,7 +199,9 @@ export async function fetchDecryptedSources(
   // ── 2. Handle LK21 Provider ──
   if (params.provider.toLowerCase() === "lk21") {
     const qs = new URLSearchParams({
-      title: params.originalTitle || params.title,
+      title: params.title,
+      ...(params.originalTitle ? { original_title: params.originalTitle } : {}),
+      ...(params.englishTitle ? { english_title: params.englishTitle } : {}),
       ...(params.year ? { year: params.year } : {}),
     })
 

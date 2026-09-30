@@ -12,9 +12,9 @@ export const DEFAULT_SORT_BY = "popularity.desc"
 // Videasy Decryptor backend URL (direct connection to FastAPI backend for fast HTTP/2 video streaming)
 export const DECRYPTOR_URL = env.VITE_DECRYPTOR_URL
 export const DECRYPTOR_PROVIDERS = [
-  "Yoru",
   "Moviebox",
   "LK21",
+  "Yoru",
   "Neon",
   "Cypher",
   "Breach",
