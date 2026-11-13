@@ -5,7 +5,13 @@ import { dismissWatchProgress } from "@/hooks/use-watch-progress"
 import { TrendingSectionSkeleton } from "./skeletons"
 import type { Movie } from "@/types/movie.types"
 
-export function ContinueWatchingSection() {
+interface ContinueWatchingSectionProps {
+  onQuickView?: (movie: Movie) => void
+}
+
+export function ContinueWatchingSection({
+  onQuickView,
+}: ContinueWatchingSectionProps) {
   const { data, isLoading } = useContinueWatching()
   // Dismiss mutates localStorage; this tick re-renders so the row updates
   // without waiting for a React Query refetch.
@@ -45,6 +51,7 @@ export function ContinueWatchingSection() {
       title="Continue Watching"
       movies={movies}
       progressMap={progressMap}
+      onQuickView={onQuickView}
       onDismiss={(movie) => {
         dismissWatchProgress(movie.mediaType || "movie", movie.id)
         setDismissTick((t) => t + 1)

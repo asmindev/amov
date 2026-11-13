@@ -11,6 +11,7 @@ export const endpoints = {
     discover: "/discover/movie",
   },
   tv: {
+    trending: "/trending/tv/week",
     discover: "/discover/tv",
     detail: (id: string) => `/tv/${id}`,
     similar: (id: string) => `/tv/${id}/recommendations`,

@@ -10,19 +10,24 @@ import {
 } from "@/lib/config"
 import { useMovieVideos } from "../hooks/use-movie-videos"
 import { useMovieDetail } from "../hooks/use-movie-detail"
+import { useInWatchlist } from "@/hooks/use-watchlist"
+import { useWatchlistStore } from "@/stores/watchlist-store"
 import type { Movie } from "@/types/movie.types"
 
 type HeroBannerProps = {
   movies: Movie[]
+  onMoreInfo?: (movie: Movie) => void
 }
 
-export function HeroBanner({ movies }: HeroBannerProps) {
+export function HeroBanner({ movies, onMoreInfo }: HeroBannerProps) {
   const visibleCount = Math.min(movies.length, HERO_MAX_VISIBLE)
 
   const [currentIndex, setCurrentIndex] = useState(0)
   const movie = movies[currentIndex]
   const { data: video } = useMovieVideos(String(movie.id))
   const { data: detail } = useMovieDetail(String(movie.id))
+  const inList = useInWatchlist(movie.mediaType || "movie", movie.id)
+  const toggleWatchlist = useWatchlistStore((s) => s.toggle)
   const [showVideo, setShowVideo] = useState(false)
   const [muted, setMuted] = useState(true)
   const [isHovered, setIsHovered] = useState(false)
@@ -104,11 +109,92 @@ export function HeroBanner({ movies }: HeroBannerProps) {
   }, [showVideo, muted, postCommand])
 
   return (
-    <div
-      className="relative h-[90vh] w-full overflow-hidden md:h-[870px]"
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
-    >
+    <>
+      {/* Mobile Netflix-style Framed Hero */}
+      <div className="px-4 pt-28 pb-6 md:hidden">
+        <div
+          onClick={() => onMoreInfo?.(movie)}
+          className="relative aspect-[3/4] w-full overflow-hidden rounded-xl border border-white/15 bg-card shadow-2xl"
+        >
+          <img
+            src={getImageUrl(
+              movie.posterPath || movie.backdropPath,
+              "w780"
+            )}
+            alt={movie.title}
+            className="h-full w-full object-cover"
+          />
+          <div className="absolute inset-0 bg-linear-to-t from-black via-black/35 to-transparent" />
+
+          <div className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-3 p-5 text-center">
+            {detail?.logoPath ? (
+              <img
+                src={getImageUrl(detail.logoPath, "w500")}
+                alt={movie.title}
+                className="max-h-14 w-auto max-w-[75%] object-contain drop-shadow-lg"
+              />
+            ) : (
+              <h1 className="font-heading text-2xl font-black tracking-tight text-white drop-shadow-lg">
+                {movie.title}
+              </h1>
+            )}
+
+            <div className="flex items-center gap-2 text-xs font-medium text-neutral-200">
+              <span className="text-green-400">
+                {Math.round(movie.voteAverage * 10)}% Match
+              </span>
+              {movie.releaseDate && (
+                <>
+                  <span className="text-white/40">•</span>
+                  <span>{movie.releaseDate.split("-")[0]}</span>
+                </>
+              )}
+              <span className="text-white/40">•</span>
+              <span className="uppercase">
+                {getMovieQuality(movie.popularity, movie.releaseDate)}
+              </span>
+            </div>
+
+            <div
+              className="flex w-full items-center gap-3 pt-1"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <Link
+                to="/$type/$id/netflix"
+                params={{
+                  type: movie.mediaType || "movie",
+                  id: movie.id.toString(),
+                }}
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded bg-white py-2.5 text-sm font-bold text-black transition active:scale-95"
+              >
+                <span className="material-symbols-outlined fill !text-[20px]">
+                  play_arrow
+                </span>
+                Play
+              </Link>
+              <button
+                type="button"
+                onClick={() =>
+                  toggleWatchlist(movie.mediaType || "movie", movie.id)
+                }
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded bg-white/15 py-2.5 text-sm font-bold text-white backdrop-blur-md transition active:scale-95"
+              >
+                <span className="material-symbols-outlined !text-[20px]">
+                  {inList ? "check" : "add"}
+                </span>
+                My List
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Desktop Full-Bleed Netflix Billboard */}
+      <div
+        className="relative hidden h-[82vh] max-h-[860px] min-h-[620px] w-full overflow-hidden md:block"
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
+      >
       {movies.slice(0, visibleCount).map((m, i) => (
         <img
           key={m.id}
@@ -153,7 +239,7 @@ export function HeroBanner({ movies }: HeroBannerProps) {
         </button>
       )}
 
-      <div className="absolute bottom-0 left-0 z-10 block w-full px-8 pt-24 pb-12 md:px-16">
+      <div className="absolute bottom-0 left-0 z-10 block w-full px-8 pt-24 pb-28 md:px-12">
         {detail?.logoPath ? (
           <img
             src={`https://image.tmdb.org/t/p/w500${detail.logoPath}`}
@@ -193,23 +279,44 @@ export function HeroBanner({ movies }: HeroBannerProps) {
         </div>
         <div className="mt-6 flex items-center gap-3">
           <Link
-            to="/$type/$id"
-            params={{ type: "movie", id: movie.id.toString() }}
-            className="inline-flex items-center gap-2 rounded-md bg-primary px-6 py-2.5 text-sm font-bold text-primary-foreground shadow-lg transition-all hover:scale-105 hover:bg-primary/90 active:scale-95"
+            to="/$type/$id/netflix"
+            params={{
+              type: movie.mediaType || "movie",
+              id: movie.id.toString(),
+            }}
+            className="inline-flex items-center gap-2 rounded bg-white px-7 py-2.5 text-sm font-bold text-black shadow-lg transition-all hover:bg-white/85 active:scale-95"
           >
-            <span className="material-symbols-outlined fill !text-[20px]">
+            <span className="material-symbols-outlined fill !text-[22px]">
               play_arrow
             </span>
             Play
           </Link>
-          <Link
-            to="/$type/$id"
-            params={{ type: "movie", id: movie.id.toString() }}
-            className="inline-flex items-center gap-2 rounded-md border border-white/15 bg-white/10 px-6 py-2.5 text-sm font-bold text-white backdrop-blur-md transition-all hover:scale-105 hover:bg-white/20 active:scale-95"
-          >
-            <span className="material-symbols-outlined !text-[20px]">info</span>
-            Detail
-          </Link>
+          {onMoreInfo ? (
+            <button
+              type="button"
+              onClick={() => onMoreInfo(movie)}
+              className="inline-flex items-center gap-2 rounded bg-neutral-500/60 px-6 py-2.5 text-sm font-bold text-white backdrop-blur-md transition-all hover:bg-neutral-500/45 active:scale-95"
+            >
+              <span className="material-symbols-outlined !text-[20px]">
+                info
+              </span>
+              More Info
+            </button>
+          ) : (
+            <Link
+              to="/$type/$id"
+              params={{
+                type: movie.mediaType || "movie",
+                id: movie.id.toString(),
+              }}
+              className="inline-flex items-center gap-2 rounded bg-neutral-500/60 px-6 py-2.5 text-sm font-bold text-white backdrop-blur-md transition-all hover:bg-neutral-500/45 active:scale-95"
+            >
+              <span className="material-symbols-outlined !text-[20px]">
+                info
+              </span>
+              More Info
+            </Link>
+          )}
         </div>
 
         <div
@@ -277,6 +384,7 @@ export function HeroBanner({ movies }: HeroBannerProps) {
           </span>
         </button>
       </div>
-    </div>
+      </div>
+    </>
   )
 }

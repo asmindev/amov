@@ -13,6 +13,7 @@ export function MovieCard({
   expandOnHover = false,
   progress,
   onDismiss,
+  onQuickView,
 }: MovieCardProps) {
   const { isHovered, handleMouseEnter, handleMouseLeave } = useMovieCardHover()
 
@@ -30,6 +31,7 @@ export function MovieCard({
         className={className}
         progress={progress}
         onDismiss={onDismiss}
+        onQuickView={onQuickView}
       />
     )
   }

@@ -21,6 +21,7 @@ interface ExpandModeProps {
   className?: string
   progress?: number
   onDismiss?: (movie: Movie) => void
+  onQuickView?: (movie: Movie) => void
 }
 
 export function ExpandMode({
@@ -35,6 +36,7 @@ export function ExpandMode({
   className,
   progress,
   onDismiss,
+  onQuickView,
 }: ExpandModeProps) {
   const genreNames = useGenreNames(movie, genres)
 
@@ -52,6 +54,12 @@ export function ExpandMode({
       layout
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
+      onClick={() => {
+        if (onQuickView) {
+          trackClick()
+          onQuickView(movie)
+        }
+      }}
       initial={false}
       animate={{ width: isHovered ? EXPANDED_W : undefined }}
       transition={{

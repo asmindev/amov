@@ -5,6 +5,7 @@ export const queryKeys = {
     topRated: () => [...queryKeys.movies.all, "topRated"] as const,
     popular: () => [...queryKeys.movies.all, "popular"] as const,
     netflix: () => [...queryKeys.movies.all, "netflix"] as const,
+    netflixTv: () => [...queryKeys.movies.all, "netflix-tv"] as const,
     discover: () => [...queryKeys.movies.all, "discover"] as const,
     discoverInfinite: () =>
       [...queryKeys.movies.all, "discover-infinite"] as const,
@@ -25,6 +26,9 @@ export const queryKeys = {
     season: (tvId: string, seasonNumber: number) =>
       [...queryKeys.media.all, "tv", tvId, "season", seasonNumber] as const,
   },
+  tv: {
+    trending: () => ["tv", "trending"] as const,
+  },
   genres: {
     all: ["genres"] as const,
   },
@@ -33,6 +37,7 @@ export const queryKeys = {
     infinite: (q: string) => ["search-infinite", q] as const,
   },
   decryptor: {
+    providers: () => ["decryptor", "providers"] as const,
     sources: (tmdbId: string, provider: string) =>
       ["decryptor", "sources", tmdbId, provider] as const,
   },

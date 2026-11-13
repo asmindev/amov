@@ -8,10 +8,12 @@ type TrendingSectionProps = {
   movies: Movie[]
   genres?: Genre[]
   showRank?: boolean
+  maxItems?: number
   /** Map of movie id → watch progress percentage (Continue Watching). */
   progressMap?: Record<number, number>
   /** When provided, each card gets a dismiss (X) button on hover. */
   onDismiss?: (movie: Movie) => void
+  onQuickView?: (movie: Movie) => void
 }
 
 export function TrendingSection({
@@ -19,13 +21,16 @@ export function TrendingSection({
   movies,
   genres,
   showRank = false,
+  maxItems,
   progressMap,
   onDismiss,
+  onQuickView,
 }: TrendingSectionProps) {
   const wrapperRef = useRef<HTMLDivElement>(null)
+  const visibleMovies = maxItems ? movies.slice(0, maxItems) : movies
 
   const movieDetails = useMovieDetails(
-    movies.map((m) => ({ id: m.id, mediaType: m.mediaType }))
+    visibleMovies.map((m) => ({ id: m.id, mediaType: m.mediaType }))
   )
 
   const scroll = (direction: "left" | "right") => {
@@ -35,12 +40,12 @@ export function TrendingSection({
     wrapperRef.current.scrollBy({ left: delta, behavior: "smooth" })
   }
 
-  if (movies.length === 0) return null
+  if (visibleMovies.length === 0) return null
 
   return (
-    <section className="relative z-0 space-y-4 has-[.group:hover]:z-10">
+    <section className="relative z-0 space-y-2.5 has-[.group:hover]:z-10">
       <div className="flex items-center justify-between">
-        <h2 className="font-heading text-2xl font-bold tracking-tight text-white">
+        <h2 className="font-heading text-lg font-bold tracking-tight text-white md:text-xl">
           {title}
         </h2>
         <div className="hidden items-center gap-1 md:flex">
@@ -66,8 +71,8 @@ export function TrendingSection({
         ref={wrapperRef}
         className="scrollbar-hide -mx-4 -my-16 overflow-x-auto overflow-y-visible px-4 py-16 md:overflow-x-hidden"
       >
-        <div className="flex w-max gap-3">
-          {movies.map((movie, index) => (
+        <div className={`flex w-max ${showRank ? "gap-8 pl-6" : "gap-2.5"}`}>
+          {visibleMovies.map((movie, index) => (
             <MovieCard
               key={movie.id}
               movie={movie}
@@ -78,6 +83,7 @@ export function TrendingSection({
               expandOnHover
               progress={progressMap?.[movie.id]}
               onDismiss={onDismiss}
+              onQuickView={onQuickView}
             />
           ))}
         </div>

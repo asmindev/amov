@@ -42,6 +42,35 @@ export async function getNetflixMovies() {
   return MovieListSchema.parse(res)
 }
 
+export async function getTrendingTv() {
+  const res = await apiClient.get<unknown>(endpoints.tv.trending)
+  const parsed = MovieListSchema.parse(res)
+  return {
+    ...parsed,
+    results: parsed.results.map((item) => ({
+      ...item,
+      mediaType: "tv" as const,
+    })),
+  }
+}
+
+export async function getNetflixTvShows() {
+  const res = await apiClient.get<unknown>(endpoints.tv.discover, {
+    with_watch_providers: NETFLIX_PROVIDER_ID,
+    watch_region: WATCH_REGION,
+    sort_by: DEFAULT_SORT_BY,
+    without_keywords: "155477,256466",
+  })
+  const parsed = MovieListSchema.parse(res)
+  return {
+    ...parsed,
+    results: parsed.results.map((item) => ({
+      ...item,
+      mediaType: "tv" as const,
+    })),
+  }
+}
+
 export async function getMediaDetail(type: "movie" | "tv", id: string) {
   const lang =
     typeof window !== "undefined"
