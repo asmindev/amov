@@ -25,6 +25,8 @@ export function createInitialState(init: InitialPlaybackState): PlaybackState {
     // Quality & source
     selectedQuality: 0,
     providerIndex: init.providerIndex,
+    audioTracks: [],
+    selectedAudioTrack: -1,
 
     // Subtitles
     selectedSub: null,
@@ -89,6 +91,14 @@ export function playbackReducer(
     // Quality & source
     case "SET_QUALITY":
       return { ...state, selectedQuality: action.index }
+    case "SET_AUDIO_TRACKS":
+      return {
+        ...state,
+        audioTracks: action.tracks,
+        selectedAudioTrack: action.selected,
+      }
+    case "SET_AUDIO_TRACK":
+      return { ...state, selectedAudioTrack: action.index }
     case "SET_PROVIDER_INDEX":
       return { ...state, providerIndex: action.index }
     case "SET_STREAMS":

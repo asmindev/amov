@@ -12,6 +12,8 @@ import { fmtTime } from "@/helpers/time"
 import { Button } from "@/components/ui/button"
 import { Slider } from "@/components/ui/slider"
 import { QualityPopover } from "./quality-popover"
+import { AudioPopover } from "./audio-popover"
+import type { AudioTrackItem } from "../../controller/types"
 import type { WatchpartyPopoverProps } from "../../watchparty/room-overlay"
 
 export interface BottomControlsProps {
@@ -45,6 +47,9 @@ export interface BottomControlsProps {
   sources: StreamSource[]
   selectedQuality: number
   setSelectedQuality: (q: number) => void
+  audioTracks?: AudioTrackItem[]
+  selectedAudioTrack?: number
+  setSelectedAudioTrack?: (index: number) => void
   watchpartyProps?: WatchpartyPopoverProps | null
   /** Present only for TV when a next episode exists */
   onNextEpisode?: (() => void) | null
@@ -79,6 +84,9 @@ export function BottomControls({
   sources,
   selectedQuality,
   setSelectedQuality,
+  audioTracks = [],
+  selectedAudioTrack = -1,
+  setSelectedAudioTrack,
   watchpartyProps,
   onNextEpisode,
 }: BottomControlsProps) {
@@ -288,6 +296,14 @@ export function BottomControls({
                 <span className="absolute -bottom-2 h-1 w-1 rounded-full bg-primary"></span>
               )}
             </Button>
+          )}
+
+          {setSelectedAudioTrack && (
+            <AudioPopover
+              audioTracks={audioTracks}
+              selectedAudioTrack={selectedAudioTrack}
+              setSelectedAudioTrack={setSelectedAudioTrack}
+            />
           )}
 
           <QualityPopover

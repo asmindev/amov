@@ -12,6 +12,7 @@ export const COUNTRIES = [
   { code: "KR", name: "South Korea" },
   { code: "JP", name: "Japan" },
   { code: "ID", name: "Indonesia" },
+  { code: "TH", name: "Thailand" },
   { code: "GB", name: "United Kingdom" },
   { code: "FR", name: "France" },
   { code: "IN", name: "India" },

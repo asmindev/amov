@@ -138,7 +138,7 @@ export default function NetflixPlayerPage() {
             onClick={() => setProviderIndex(0)}
             className="rounded-lg bg-white/10 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-white/20"
           >
-            Retry from Yoru
+            Retry from {allProviders[0] || "Server"}
           </button>
           <Link
             to="/$type/$id"

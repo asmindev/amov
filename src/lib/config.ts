@@ -11,12 +11,10 @@ export const DEFAULT_SORT_BY = "popularity.desc"
 
 // Videasy Decryptor backend URL (direct connection to FastAPI backend for fast HTTP/2 video streaming)
 export const DECRYPTOR_URL = env.VITE_DECRYPTOR_URL
-export const DECRYPTOR_PROVIDERS = [
+export const DEFAULT_DECRYPTOR_PROVIDERS = [
+  "VidSrc",
   "Moviebox",
   "LK21",
-  "Yoru",
-  "Neon",
-  "Cypher",
-  "Breach",
 ] as const
-export type DecryptorProvider = (typeof DECRYPTOR_PROVIDERS)[number]
+export const DECRYPTOR_PROVIDERS = DEFAULT_DECRYPTOR_PROVIDERS
+export type DecryptorProvider = string

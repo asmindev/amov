@@ -18,6 +18,7 @@ interface UseSourceLoaderOpts {
   actions: Pick<PlaybackActions, "dispatch">
   sources: StreamSource[]
   selectedQuality: number
+  selectedAudioTrack?: number
   retryKey: number
   mediaType: "movie" | "tv"
   movieId: number
@@ -46,6 +47,7 @@ export function useSourceLoader({
   actions,
   sources,
   selectedQuality,
+  selectedAudioTrack = -1,
   retryKey,
   mediaType,
   movieId,
@@ -60,6 +62,13 @@ export function useSourceLoader({
   useEffect(() => {
     dispatchRef.current = actions.dispatch
   })
+
+  useEffect(() => {
+    const hls = hlsRef.current
+    if (hls && selectedAudioTrack >= 0 && hls.audioTrack !== selectedAudioTrack) {
+      hls.audioTrack = selectedAudioTrack
+    }
+  }, [hlsRef, selectedAudioTrack])
 
   // Track which media stream (episode) is loaded so we can reset the
   // tracker when a TV episode changes while the player stays mounted.
@@ -96,7 +105,7 @@ export function useSourceLoader({
       return pUrl
     }
 
-    const isHls = src.includes(".m3u8")
+    const isHls = src.includes(".m3u8") || sourceObj?.type === "hls"
     const isDash = src.includes(".mpd") || sourceObj?.type === "dash"
 
     if (isDash && !(Hls.isSupported() && isHls)) {
@@ -128,6 +137,7 @@ export function useSourceLoader({
 
     hlsRef.current?.destroy()
     hlsRef.current = null
+    dispatchRef.current({ type: "SET_AUDIO_TRACKS", tracks: [], selected: -1 })
 
     if (Hls.isSupported() && isHls) {
       // hls.js natively keeps `maxBufferLength` seconds ahead; when the
@@ -151,10 +161,11 @@ export function useSourceLoader({
           // Playlist rewrite on the proxy already turned every segment into
           // `/proxy?url=https://cdn/...&imdbId=...`. Don't re-wrap it.
           if (url.includes("/proxy?url=")) {
-            const absolute = url.startsWith("http")
-              ? url
-              : `${DECRYPTOR_URL}${url.startsWith("/") ? "" : "/"}${url}`
-            xhr.open("GET", absolute, true)
+            const proxyPath = url.slice(url.indexOf("/proxy?url="))
+            xhr.open("GET", `${DECRYPTOR_URL}${proxyPath}`, true)
+            if (proxyPath.includes(".m3u8") || proxyPath.includes("playlist")) {
+              xhr.setRequestHeader("Cache-Control", "no-cache")
+            }
             return
           }
 
@@ -249,10 +260,30 @@ export function useSourceLoader({
         }
       })
 
+      const syncAudioTracks = () => {
+        const tracks = (hls.audioTracks ?? []).map((t, idx) => ({
+          id: idx,
+          name: t.name || t.lang || `Audio ${idx + 1}`,
+          lang: t.lang,
+          default: t.default,
+        }))
+        dispatchRef.current({
+          type: "SET_AUDIO_TRACKS",
+          tracks,
+          selected: hls.audioTrack,
+        })
+      }
+
+      hls.on(Hls.Events.AUDIO_TRACKS_UPDATED, syncAudioTracks)
+      hls.on(Hls.Events.AUDIO_TRACK_SWITCHED, (_event, data) => {
+        dispatchRef.current({ type: "SET_AUDIO_TRACK", index: data.id })
+      })
+
       hls.loadSource(src)
       hls.attachMedia(video)
       hls.on(Hls.Events.MANIFEST_PARSED, () => {
-        void video.play()
+        syncAudioTracks()
+        void video.play().catch(() => {})
       })
       hlsRef.current = hls
     } else {

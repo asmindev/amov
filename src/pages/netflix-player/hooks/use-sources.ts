@@ -1,8 +1,11 @@
-import { useState, useEffect } from "react"
+import { useState, useEffect, useMemo } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { fetchDecryptedSources } from "@/api/decryptor.api"
+import {
+  fetchDecryptedSources,
+  fetchDecryptorProviders,
+} from "@/api/decryptor.api"
 import type { DecryptorResult } from "@/api/decryptor.api"
-import { DECRYPTOR_PROVIDERS } from "@/lib/config"
+import { DEFAULT_DECRYPTOR_PROVIDERS } from "@/lib/config"
 import type { DecryptorProvider } from "@/lib/config"
 import { queryKeys } from "@/lib/query-keys"
 
@@ -26,15 +29,32 @@ interface UseSourcesReturn {
   provider: DecryptorProvider
   providerIndex: number
   setProviderIndex: (index: number) => void
-  allProviders: typeof DECRYPTOR_PROVIDERS
+  allProviders: readonly string[]
   refetch: () => Promise<unknown>
 }
 
 export function useSources(params: UseSourcesParams): UseSourcesReturn {
-  const [providerIndex, setProviderIndex] = useState(0)
-  const provider = DECRYPTOR_PROVIDERS[providerIndex]
+  const providersQuery = useQuery({
+    queryKey: queryKeys.decryptor.providers(),
+    queryFn: fetchDecryptorProviders,
+    staleTime: 1000 * 60 * 60, // 1 hour cache
+    gcTime: 1000 * 60 * 60 * 24,
+  })
 
-  const enabled = !!params.tmdbId
+  const allProviders = useMemo(() => {
+    return providersQuery.data && providersQuery.data.length > 0
+      ? providersQuery.data
+      : DEFAULT_DECRYPTOR_PROVIDERS
+  }, [providersQuery.data])
+
+  const [providerIndex, setProviderIndex] = useState(0)
+
+  // Clamp providerIndex if provider list shrinks
+  const safeIndex =
+    providerIndex < allProviders.length ? providerIndex : 0
+  const provider = allProviders[safeIndex] || "VidSrc"
+
+  const enabled = !!params.tmdbId && !!provider
 
   const queryKey = [
     ...queryKeys.decryptor.sources(params.tmdbId, provider),
@@ -62,25 +82,28 @@ export function useSources(params: UseSourcesParams): UseSourcesReturn {
     if (
       query.isError &&
       query.failureCount > 0 &&
-      providerIndex < DECRYPTOR_PROVIDERS.length - 1
+      safeIndex < allProviders.length - 1
     ) {
       const timer = setTimeout(() => {
         setProviderIndex((i) => i + 1)
       }, 800)
       return () => clearTimeout(timer)
     }
-  }, [query.isError, query.failureCount, providerIndex])
+  }, [query.isError, query.failureCount, safeIndex, allProviders.length])
 
   return {
     data: query.data,
     // isFetching = true only when actively loading, not when disabled
-    isPending: enabled && query.isFetching,
-    isError: query.isError && providerIndex === DECRYPTOR_PROVIDERS.length - 1,
+    isPending:
+      enabled &&
+      (query.isFetching || query.isLoading || providersQuery.isLoading),
+    isError: query.isError && safeIndex >= allProviders.length - 1,
     error: query.error,
     provider,
-    providerIndex,
+    providerIndex: safeIndex,
     setProviderIndex,
-    allProviders: DECRYPTOR_PROVIDERS,
+    allProviders,
     refetch: query.refetch,
   }
 }
+

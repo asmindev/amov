@@ -21,6 +21,7 @@ export interface PlaybackActions {
   setVolume: (v: number) => void
   toggleMute: () => void
   setQuality: (i: number) => void
+  setAudioTrack: (index: number) => void
   setSub: (url: string | null) => void
   setMenu: (open: "settings" | "provider" | "episodes" | null) => void
   setHoverX: (x: number | null) => void
@@ -126,6 +127,8 @@ export function usePlayerController(
       },
       setQuality: (i: number) =>
         dispatchInternal({ type: "SET_QUALITY", index: i }),
+      setAudioTrack: (index: number) =>
+        dispatchInternal({ type: "SET_AUDIO_TRACK", index }),
       setSub: (url: string | null) =>
         dispatchInternal({ type: "SET_SUB", url }),
       setMenu: (open) => dispatchInternal({ type: "SET_MENU", open }),

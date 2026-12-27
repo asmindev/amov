@@ -116,6 +116,18 @@ export function PlayerShell({
     openMenuRef.current = state.openMenu
   }, [state.openMenu])
 
+  useEffect(() => {
+    actions.dispatch({ type: "SET_ALL_PROVIDERS", providers: allProviders })
+  }, [allProviders, actions])
+
+  useEffect(() => {
+    actions.dispatch({ type: "SET_PROVIDER", provider })
+  }, [provider, actions])
+
+  useEffect(() => {
+    actions.dispatch({ type: "SET_PROVIDER_INDEX", index: providerIndex })
+  }, [providerIndex, actions])
+
   // ── Wyzie Subtitles ─────────────────────────────────────────────────────────
   const [wyzieGroups, setWyzieGroups] = useState<WyzieSubtitleGroup[]>([])
   const [subsourceGroups, setSubsourceGroups] = useState<WyzieSubtitleGroup[]>(
@@ -284,6 +296,7 @@ export function PlayerShell({
     actions,
     sources,
     selectedQuality: state.selectedQuality,
+    selectedAudioTrack: state.selectedAudioTrack,
     retryKey: state.retryKey,
     mediaType,
     movieId,
@@ -931,6 +944,13 @@ export function PlayerShell({
           sources={sources}
           selectedQuality={state.selectedQuality}
           setSelectedQuality={actions.setQuality}
+          audioTracks={state.audioTracks}
+          selectedAudioTrack={state.selectedAudioTrack}
+          setSelectedAudioTrack={(idx) => {
+            const hls = hlsRef.current as { audioTrack: number } | null
+            if (hls) hls.audioTrack = idx
+            actions.setAudioTrack(idx)
+          }}
           onNextEpisode={nextEpisode ? goNextEpisode : null}
           watchpartyProps={
             watchpartyEnabled && watchparty

@@ -1,4 +1,30 @@
-import { DECRYPTOR_URL } from "@/lib/config"
+import { DECRYPTOR_URL, DEFAULT_DECRYPTOR_PROVIDERS } from "@/lib/config"
+
+export interface DecryptorProviderItem {
+  name: string
+  endpoint: string
+}
+
+export interface DecryptorProvidersResponse {
+  providers: DecryptorProviderItem[]
+}
+
+export async function fetchDecryptorProviders(): Promise<string[]> {
+  try {
+    const res = await fetch(`${DECRYPTOR_URL}/providers`)
+    if (!res.ok) {
+      throw new Error(`Failed to fetch providers: ${res.status}`)
+    }
+    const data = (await res.json()) as DecryptorProvidersResponse
+    if (data.providers && Array.isArray(data.providers) && data.providers.length > 0) {
+      return data.providers.map((p) => p.name)
+    }
+    return [...DEFAULT_DECRYPTOR_PROVIDERS]
+  } catch (err) {
+    console.warn("Failed to fetch dynamic decryptor providers, using defaults:", err)
+    return [...DEFAULT_DECRYPTOR_PROVIDERS]
+  }
+}
 
 export interface StreamSource {
   quality: string
@@ -221,7 +247,7 @@ export async function fetchDecryptedSources(
     }
   }
 
-  // ── 3. Handle Videasy / Wingsdatabase Providers (Yoru, Neon, Cypher, Breach) ──
+  // ── 3. Handle VidSrc / Other Decryptor Providers ──
   const qs = new URLSearchParams({
     tmdbId: params.tmdbId,
     mediaType: params.mediaType,

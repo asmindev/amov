@@ -1,7 +1,14 @@
 import type { StreamSource, StreamSubtitle } from "@/api/decryptor.api"
-import type { DecryptorProvider, DECRYPTOR_PROVIDERS } from "@/lib/config"
+import type { DecryptorProvider } from "@/lib/config"
 import type { ParsedCue } from "../hooks/use-subtitle-engine"
 import type { StreamError } from "../hooks/use-source-loader"
+
+export interface AudioTrackItem {
+  id: number
+  name: string
+  lang?: string
+  default?: boolean
+}
 
 export interface PlaybackState {
   // Core
@@ -23,6 +30,8 @@ export interface PlaybackState {
   // Quality & source
   selectedQuality: number
   providerIndex: number
+  audioTracks: AudioTrackItem[]
+  selectedAudioTrack: number
 
   // Subtitles
   selectedSub: string | null
@@ -60,6 +69,8 @@ export type PlaybackAction =
   | { type: "BUFFERING"; buffering: boolean }
   | { type: "STREAM_ERROR"; error: StreamError | null }
   | { type: "SET_QUALITY"; index: number }
+  | { type: "SET_AUDIO_TRACKS"; tracks: AudioTrackItem[]; selected: number }
+  | { type: "SET_AUDIO_TRACK"; index: number }
   | { type: "SET_SUB"; url: string | null }
   | { type: "SET_CUES"; cues: ParsedCue[] }
   | { type: "SET_VTT"; url: string | null }
@@ -112,7 +123,7 @@ export interface PlayerShellProps {
   poster?: string
   provider: DecryptorProvider
   providerIndex: number
-  allProviders: typeof DECRYPTOR_PROVIDERS
+  allProviders: readonly string[]
   onProviderChange: (index: number) => void
   onRefetchCurrentProvider?: () => void
   isFetchingProvider: boolean
