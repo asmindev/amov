@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { PLAYER_CONFIG } from "@/core/config/player.config"
+import { getMaturityLabel } from "@/domain/helpers/media-badges"
 import { pickTmdbLogoUrl } from "@/domain/helpers/tmdb-image"
 import type { MediaType } from "@/domain/types/media.types"
 import type { AudioTrackItem, PlayerError } from "@/domain/types/player.types"
@@ -23,6 +24,12 @@ export type PlayerMenu =
   | "episodes"
   | "speed"
   | null
+
+export interface SeekFeedbackState {
+  direction: "backward" | "forward"
+  seconds: number
+  nonce: number
+}
 
 interface UsePlayerControllerParams {
   mediaType: MediaType
@@ -161,6 +168,10 @@ export function usePlayerController({
   const [hoverX, setHoverX] = useState(0)
   const [openMenu, setOpenMenu] = useState<PlayerMenu>(null)
   const [streamError, setStreamError] = useState<PlayerError | null>(null)
+  const [seekFeedback, setSeekFeedback] = useState<SeekFeedbackState | null>(
+    null
+  )
+  const seekFeedbackTimerRef = useRef<number | null>(null)
 
   const activeSource = sources[qualityIdx] ?? sources[0]
 
@@ -289,10 +300,41 @@ export function usePlayerController({
     else v.pause()
   }, [])
 
-  const seekBy = useCallback((deltaSeconds: number) => {
-    const v = videoRef.current
-    if (!v) return
-    v.currentTime = Math.max(0, v.currentTime + deltaSeconds)
+  const seekBy = useCallback(
+    (deltaSeconds: number) => {
+      const v = videoRef.current
+      if (!v) return
+      const maxTime =
+        Number.isFinite(v.duration) && v.duration > 0 ? v.duration : Infinity
+      const nextTime = Math.min(maxTime, Math.max(0, v.currentTime + deltaSeconds))
+      v.currentTime = nextTime
+      setCurrentTime(nextTime)
+
+      const direction = deltaSeconds < 0 ? "backward" : "forward"
+      const step = Math.abs(Math.round(deltaSeconds))
+      setSeekFeedback((prev) => ({
+        direction,
+        seconds: prev && prev.direction === direction ? prev.seconds + step : step,
+        nonce: (prev?.nonce ?? 0) + 1,
+      }))
+
+      if (seekFeedbackTimerRef.current) {
+        window.clearTimeout(seekFeedbackTimerRef.current)
+      }
+      seekFeedbackTimerRef.current = window.setTimeout(() => {
+        setSeekFeedback(null)
+        seekFeedbackTimerRef.current = null
+      }, 750)
+    },
+    []
+  )
+
+  useEffect(() => {
+    return () => {
+      if (seekFeedbackTimerRef.current) {
+        window.clearTimeout(seekFeedbackTimerRef.current)
+      }
+    }
   }, [])
 
   const toggleMute = useCallback(() => {
@@ -328,6 +370,12 @@ export function usePlayerController({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (
+        e.target instanceof HTMLInputElement ||
+        e.target instanceof HTMLTextAreaElement
+      ) {
+        return
+      }
       if (e.code === "Space" || e.key.toLowerCase() === "k") {
         e.preventDefault()
         togglePlay()
@@ -340,11 +388,11 @@ export function usePlayerController({
         toggleMute()
         showUiTemporarily()
       } else if (e.key === "ArrowRight") {
-        seekBy(10)
-        showUiTemporarily()
+        e.preventDefault()
+        seekBy(5)
       } else if (e.key === "ArrowLeft") {
-        seekBy(-10)
-        showUiTemporarily()
+        e.preventDefault()
+        seekBy(-5)
       } else if (e.key === "Escape") {
         setOpenMenu(null)
       }
@@ -411,6 +459,9 @@ export function usePlayerController({
     title,
     logoUrl: pickTmdbLogoUrl(detail?.images?.logos),
     year,
+    rating: detail?.vote_average ?? 0,
+    maturity: detail ? getMaturityLabel(detail.adult) : undefined,
+    genres: (detail?.genres ?? []).map((g) => g.name),
     overview: currentEpisodeObj?.overview || detail?.overview || "",
     providers,
     providerIdx,
@@ -456,6 +507,7 @@ export function usePlayerController({
     hoverX,
     openMenu,
     streamError,
+    seekFeedback,
     setPlaying,
     setBuffering,
     setCurrentTime,

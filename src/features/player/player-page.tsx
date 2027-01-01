@@ -3,6 +3,7 @@ import { getTmdbImageUrl } from "@/domain/helpers/tmdb-image"
 import type { MediaType } from "@/domain/types/media.types"
 import { PlayerControlsBar } from "./components/player-controls-bar"
 import { PlayerPauseOverlay } from "./components/player-pause-overlay"
+import { PlayerSeekOverlay } from "./components/player-seek-overlay"
 import { PlayerStatusOverlay } from "./components/player-status-overlay"
 import { PlayerTopBar } from "./components/player-top-bar"
 import { SubtitleLayer } from "./components/subtitle-layer"
@@ -24,6 +25,9 @@ export function PlayerPage({ mediaType, id, season, episode }: PlayerPageProps) 
     title,
     logoUrl,
     year,
+    rating,
+    maturity,
+    genres,
     overview,
     providers,
     providerIdx,
@@ -67,6 +71,7 @@ export function PlayerPage({ mediaType, id, season, episode }: PlayerPageProps) 
     hoverX,
     openMenu,
     streamError,
+    seekFeedback,
     setPlaying,
     setBuffering,
     setCurrentTime,
@@ -116,6 +121,7 @@ export function PlayerPage({ mediaType, id, season, episode }: PlayerPageProps) 
           togglePlay()
           showUiTemporarily()
         }}
+        onDoubleClick={toggleFullscreen}
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
         onWaiting={() => setBuffering(true)}
@@ -156,6 +162,8 @@ export function PlayerPage({ mediaType, id, season, episode }: PlayerPageProps) 
         onBack={goBackToDetail}
       />
 
+      <PlayerSeekOverlay seekFeedback={seekFeedback} />
+
       <PlayerPauseOverlay
         visible={Boolean(
           !playing &&
@@ -169,6 +177,11 @@ export function PlayerPage({ mediaType, id, season, episode }: PlayerPageProps) 
         logoUrl={logoUrl}
         overview={overview}
         year={year}
+        rating={rating}
+        maturity={maturity}
+        quality={activeSource?.quality}
+        provider={activeProvider}
+        genres={genres}
         mediaType={mediaType}
         season={season}
         episode={episode}
@@ -177,11 +190,6 @@ export function PlayerPage({ mediaType, id, season, episode }: PlayerPageProps) 
 
       <PlayerTopBar
         visible={uiVisible}
-        title={title}
-        mediaType={mediaType}
-        season={season}
-        episode={episode}
-        episodeTitle={currentEpisodeTitle}
         providers={providers}
         providerIdx={providerIdx}
         activeProvider={activeProvider}
@@ -197,7 +205,10 @@ export function PlayerPage({ mediaType, id, season, episode }: PlayerPageProps) 
       <PlayerControlsBar
         visible={uiVisible}
         openMenu={openMenu}
+        seekFeedback={seekFeedback}
         timelineRef={timelineRef}
+        title={title}
+        episodeTitle={currentEpisodeTitle}
         playing={playing}
         currentTime={currentTime}
         duration={duration}
