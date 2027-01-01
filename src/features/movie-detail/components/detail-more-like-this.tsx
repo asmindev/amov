@@ -3,7 +3,10 @@ import { Button } from "@/components/ui/button"
 import { cn } from "@/core/utils"
 import { Icon } from "@/design-system/components/icon"
 import { MediaCard } from "@/design-system/components/media-card"
-import { getMaturityLabel } from "@/domain/helpers/media-badges"
+import {
+  getMatchPercentage,
+  getMaturityLabel,
+} from "@/domain/helpers/media-badges"
 import { getTmdbImageUrl } from "@/domain/helpers/tmdb-image"
 import {
   normalizeMediaItem,
@@ -54,10 +57,7 @@ export function DetailMoreLikeThis({
             rec.backdropPath || rec.posterPath,
             "w780"
           )
-          const recMatch =
-            rec.rating > 0
-              ? Math.min(99, Math.round(rec.rating * 10 + 14))
-              : 92
+          const recMatch = getMatchPercentage(rec.rating, 92)
           const recSaved = isInWatchlist(rec.mediaType, rec.id)
           return (
             <Link

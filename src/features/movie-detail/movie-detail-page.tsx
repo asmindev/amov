@@ -1,20 +1,15 @@
-import { useState } from "react"
-import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/core/utils"
 import { Icon } from "@/design-system/components/icon"
-import { getMaturityLabel, getQualityLabel } from "@/domain/helpers/media-badges"
-import { getTmdbImageUrl } from "@/domain/helpers/tmdb-image"
 import type { MediaType } from "@/domain/types/media.types"
-import { tmdbQueries } from "@/services/tmdb/tmdb.queries"
-import { useLibraryStore } from "@/state/library.store"
 import { DetailAboutSection } from "./components/detail-about-section"
 import { DetailCastSection } from "./components/detail-cast-section"
 import { DetailEpisodesSection } from "./components/detail-episodes-section"
 import { DetailHero } from "./components/detail-hero"
 import { DetailMoreLikeThis } from "./components/detail-more-like-this"
 import { DetailTrailerDialog } from "./components/detail-trailer-dialog"
+import { useMovieDetail } from "./hooks/use-movie-detail"
 
 interface MovieDetailPageProps {
   mediaId: string
@@ -22,25 +17,25 @@ interface MovieDetailPageProps {
 }
 
 export function MovieDetailPage({ mediaId, mediaType }: MovieDetailPageProps) {
-  const { data: detail, isLoading } = useQuery(
-    tmdbQueries.detail(mediaType, mediaId)
-  )
-  const seasons = (detail?.seasons ?? []).filter((s) => s.season_number > 0)
-  const [selectedSeason, setSelectedSeason] = useState(1)
-  const [liked, setLiked] = useState(false)
-  const [trailerOpen, setTrailerOpen] = useState(false)
-  const [mobileTab, setMobileTab] = useState<"episodes" | "similar">(
-    mediaType === "tv" ? "episodes" : "similar"
-  )
-
-  const seasonQuery = useQuery({
-    ...tmdbQueries.season(mediaId, selectedSeason),
-    enabled: mediaType === "tv" && seasons.length > 0,
-  })
-
-  const toggleWatchlist = useLibraryStore((s) => s.toggleWatchlist)
-  const isSaved = useLibraryStore((s) => s.isInWatchlist(mediaType, mediaId))
-  const isInWatchlist = useLibraryStore((s) => s.isInWatchlist)
+  const {
+    detail,
+    isLoading,
+    seasons,
+    selectedSeason,
+    setSelectedSeason,
+    liked,
+    toggleLike,
+    trailerOpen,
+    setTrailerOpen,
+    mobileTab,
+    setMobileTab,
+    episodes,
+    isEpisodesLoading,
+    isSaved,
+    isInWatchlist,
+    toggleWatchlist,
+    meta,
+  } = useMovieDetail(mediaId, mediaType)
 
   if (isLoading) {
     return (
@@ -50,7 +45,7 @@ export function MovieDetailPage({ mediaId, mediaType }: MovieDetailPageProps) {
     )
   }
 
-  if (!detail) {
+  if (!detail || !meta) {
     return (
       <div className="flex min-h-[70vh] flex-col items-center justify-center gap-3 bg-background text-center">
         <Icon name="movie_off" size={44} className="text-muted-foreground" />
@@ -65,37 +60,21 @@ export function MovieDetailPage({ mediaId, mediaType }: MovieDetailPageProps) {
     )
   }
 
-  const title = detail.title || detail.name || "Untitled"
-  const releaseDate = detail.release_date || detail.first_air_date || ""
-  const backdropUrl = getTmdbImageUrl(
-    detail.backdrop_path || detail.poster_path,
-    "original"
-  )
-  const posterUrl = getTmdbImageUrl(
-    detail.poster_path || detail.backdrop_path,
-    "w780"
-  )
-  const runtime = detail.runtime ?? detail.episode_run_time?.[0] ?? null
-  const matchPct =
-    detail.vote_average > 0
-      ? Math.min(99, Math.round(detail.vote_average * 10 + 14))
-      : 94
-  const quality = getQualityLabel(detail.popularity, releaseDate)
-  const maturity = getMaturityLabel(detail.adult)
-  const cast = detail.credits?.cast?.slice(0, 12) ?? []
-  const genres = detail.genres ?? []
-  const trailer = detail.videos?.results?.find(
-    (v) =>
-      v.site === "YouTube" &&
-      (v.type === "Trailer" || v.type === "Teaser")
-  )
-  const recs = (
-    detail.recommendations?.results?.length
-      ? detail.recommendations.results
-      : detail.similar?.results ?? []
-  ).slice(0, 9)
-
-  const hasTvEpisodes = mediaType === "tv" && seasons.length > 0
+  const {
+    title,
+    releaseDate,
+    backdropUrl,
+    posterUrl,
+    runtime,
+    matchPct,
+    quality,
+    maturity,
+    cast,
+    genres,
+    trailer,
+    recs,
+    hasTvEpisodes,
+  } = meta
 
   return (
     <div className="min-h-screen bg-background pb-24 text-foreground">
@@ -123,7 +102,7 @@ export function MovieDetailPage({ mediaId, mediaType }: MovieDetailPageProps) {
             posterPath: detail.poster_path,
           })
         }
-        onToggleLike={() => setLiked((prev) => !prev)}
+        onToggleLike={toggleLike}
         onOpenTrailer={() => setTrailerOpen(true)}
       />
 
@@ -208,8 +187,8 @@ export function MovieDetailPage({ mediaId, mediaType }: MovieDetailPageProps) {
             seasons={seasons}
             selectedSeason={selectedSeason}
             onSelectSeason={setSelectedSeason}
-            episodes={seasonQuery.data?.episodes ?? []}
-            isLoading={seasonQuery.isLoading}
+            episodes={episodes}
+            isLoading={isEpisodesLoading}
             visibleOnMobile={mobileTab === "episodes"}
           />
         )}

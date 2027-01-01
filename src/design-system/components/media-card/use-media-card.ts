@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from "react"
 import { useNavigate } from "@tanstack/react-router"
 import { TMDB_GENRE_NAMES } from "@/core/constants/media.constants"
-import { getMaturityLabel, getQualityLabel } from "@/domain/helpers/media-badges"
+import {
+  getMatchPercentage,
+  getMaturityLabel,
+  getQualityLabel,
+} from "@/domain/helpers/media-badges"
 import { getTmdbImageUrl } from "@/domain/helpers/tmdb-image"
 import type { NormalizedMedia } from "@/domain/types/media.types"
 import { useLibraryStore } from "@/state/library.store"
@@ -37,8 +41,7 @@ export function useMediaCard(media: NormalizedMedia, interactive = true) {
   )
 
   const ratingNum = media.rating ?? 0
-  const matchPct =
-    ratingNum > 0 ? Math.min(99, Math.round(ratingNum * 10 + 14)) : 94
+  const matchPct = getMatchPercentage(ratingNum)
   const quality = getQualityLabel(media.popularity, media.releaseDate)
   const maturity = getMaturityLabel(false)
   const genreLabels = media.genreIds

@@ -1,38 +1,23 @@
-import { useEffect, useRef, useState } from "react"
-import { Link, useLocation, useNavigate } from "@tanstack/react-router"
+import { Link, useLocation } from "@tanstack/react-router"
+import { Button } from "@/components/ui/button"
 import { cn } from "@/core/utils"
 import { Icon } from "@/design-system/components/icon"
-import { useAuthStore } from "@/state/auth.store"
+import { useNavbar } from "./use-navbar"
 
 export function TopNavbar() {
-  const [scrolled, setScrolled] = useState(false)
-  const [searchExpanded, setSearchExpanded] = useState(false)
-  const [searchText, setSearchText] = useState("")
-  const inputRef = useRef<HTMLInputElement | null>(null)
   const location = useLocation()
-  const navigate = useNavigate()
-
-  const user = useAuthStore((s) => s.user)
-  const setAuthModalOpen = useAuthStore((s) => s.setAuthModalOpen)
-  const signOut = useAuthStore((s) => s.signOut)
-
-  const isSearchOpen = searchExpanded || location.pathname === "/search"
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 16)
-    onScroll()
-    window.addEventListener("scroll", onScroll, { passive: true })
-    return () => window.removeEventListener("scroll", onScroll)
-  }, [])
-
-  const handleSearchChange = (value: string) => {
-    setSearchText(value)
-    void navigate({
-      to: "/search",
-      search: value.trim() ? { q: value } : {},
-      replace: location.pathname === "/search",
-    })
-  }
+  const {
+    scrolled,
+    isSearchOpen,
+    searchText,
+    inputRef,
+    user,
+    setAuthModalOpen,
+    signOut,
+    handleSearchChange,
+    openSearch,
+    handleSearchBlur,
+  } = useNavbar()
 
   return (
     <header
@@ -92,62 +77,61 @@ export function TopNavbar() {
                 : "w-9 justify-center border border-transparent"
             )}
           >
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="icon-sm"
               aria-label="Search"
-              onClick={() => {
-                setSearchExpanded(true)
-                setTimeout(() => inputRef.current?.focus(), 50)
-              }}
-              className="flex items-center justify-center text-white"
+              onClick={openSearch}
+              className="text-foreground hover:bg-transparent"
             >
               <Icon name="search" size={22} />
-            </button>
+            </Button>
             {isSearchOpen && (
               <>
                 <input
                   ref={inputRef}
                   value={searchText}
                   onChange={(e) => handleSearchChange(e.target.value)}
-                  onBlur={() => {
-                    if (!searchText && location.pathname !== "/search") {
-                      setSearchExpanded(false)
-                    }
-                  }}
+                  onBlur={handleSearchBlur}
                   placeholder="Titles, people, genres"
                   className="ml-2 w-full bg-transparent text-xs text-white placeholder-zinc-400 outline-none"
                 />
                 {searchText && (
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="icon-xs"
                     aria-label="Clear search"
                     onClick={() => handleSearchChange("")}
-                    className="ml-1 text-zinc-400 hover:text-white"
+                    className="ml-1 text-muted-foreground hover:text-foreground"
                   >
                     <Icon name="close" size={16} />
-                  </button>
+                  </Button>
                 )}
               </>
             )}
           </div>
 
           {user ? (
-            <button
+            <Button
               type="button"
+              size="icon"
               onClick={() => void signOut()}
               title={user.email ?? "Sign out"}
-              className="flex h-8 w-8 items-center justify-center rounded-[4px] bg-[#e50914] text-xs font-bold text-white transition hover:opacity-90"
+              className="h-8 w-8 rounded-[4px] bg-primary text-xs font-bold text-primary-foreground hover:bg-primary/90"
             >
               {(user.email?.[0] || "U").toUpperCase()}
-            </button>
+            </Button>
           ) : (
-            <button
+            <Button
               type="button"
+              size="sm"
               onClick={() => setAuthModalOpen(true, "signin")}
-              className="rounded-[4px] bg-[#e50914] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#f6121d]"
+              className="h-8 rounded-[4px] bg-primary px-3.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90"
             >
               Sign In
-            </button>
+            </Button>
           )}
         </div>
       </div>

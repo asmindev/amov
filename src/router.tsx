@@ -46,20 +46,57 @@ const searchRoute = createRoute({
   path: "/search",
   validateSearch: (
     search: Record<string, unknown>
-  ): { q?: string; type?: "movie" | "tv" } => ({
-    q: typeof search.q === "string" ? search.q : undefined,
+  ): {
+    q?: string
+    type?: "movie" | "tv"
+    country?: string
+    genres?: string
+    year?: string
+    provider?: number
+    sort?: string
+  } => ({
+    q: typeof search.q === "string" && search.q ? search.q : undefined,
     type:
       search.type === "tv"
         ? "tv"
         : search.type === "movie"
           ? "movie"
           : undefined,
+    country:
+      typeof search.country === "string" && search.country
+        ? search.country
+        : undefined,
+    genres:
+      typeof search.genres === "string" && search.genres
+        ? search.genres
+        : undefined,
+    year:
+      typeof search.year === "string" && search.year ? search.year : undefined,
+    provider:
+      typeof search.provider === "number"
+        ? search.provider
+        : typeof search.provider === "string" &&
+            !Number.isNaN(Number(search.provider)) &&
+            search.provider.trim() !== ""
+          ? Number(search.provider)
+          : undefined,
+    sort:
+      typeof search.sort === "string" && search.sort ? search.sort : undefined,
   }),
   component: function SearchRouteComponent() {
-    const { q, type } = searchRoute.useSearch()
+    const { q, type, country, genres, year, provider, sort } =
+      searchRoute.useSearch()
     return (
       <AsyncBoundary>
-        <LazySearch initialQuery={q} initialType={type} />
+        <LazySearch
+          initialQuery={q}
+          initialType={type}
+          initialCountry={country}
+          initialGenres={genres}
+          initialYear={year}
+          initialProvider={provider}
+          initialSort={sort}
+        />
       </AsyncBoundary>
     )
   },

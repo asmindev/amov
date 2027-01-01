@@ -1,59 +1,35 @@
-import { useEffect, useState } from "react"
-import { useQuery } from "@tanstack/react-query"
-import { APP_CONFIG } from "@/core/config/app.config"
 import { MediaCard } from "@/design-system/components/media-card"
 import { MediaCarousel } from "@/design-system/components/media-carousel"
-import { normalizeMediaItem } from "@/domain/types/media.types"
-import { tmdbQueries } from "@/services/tmdb/tmdb.queries"
-import { useLibraryStore } from "@/state/library.store"
 import { HomeContinueWatching } from "./components/home-continue-watching"
 import { HomeHero } from "./components/home-hero"
 import { HomeMediaRail } from "./components/home-media-rail"
+import { useHomePage } from "./hooks/use-home-page"
 
 export function HomePage() {
-  const [heroIndex, setHeroIndex] = useState(0)
-
-  const trendingAll = useQuery(tmdbQueries.trending("all", 1))
-  const trendingMovies = useQuery(tmdbQueries.trending("movie", 1))
-  const trendingTv = useQuery(tmdbQueries.trending("tv", 1))
-  const popularMovies = useQuery(tmdbQueries.popular(1))
-  const topRated = useQuery(tmdbQueries.topRated(1))
-  const actionMovies = useQuery(tmdbQueries.genreFeed("movie", 28, 1))
-
-  const continueWatchingMap = useLibraryStore((s) => s.continueWatching)
-  const removeProgress = useLibraryStore((s) => s.removeProgress)
-  const toggleWatchlist = useLibraryStore((s) => s.toggleWatchlist)
-  const isInWatchlist = useLibraryStore((s) => s.isInWatchlist)
-
-  const heroItems = (trendingAll.data?.results ?? [])
-    .filter((i) => i.media_type === "movie" || i.media_type === "tv")
-    .filter((i) => Boolean(i.backdrop_path))
-    .slice(0, APP_CONFIG.heroMaxVisible)
-    .map((i) => normalizeMediaItem(i))
-
-  useEffect(() => {
-    if (heroItems.length <= 1) return
-    const timer = setInterval(() => {
-      setHeroIndex((prev) => (prev + 1) % heroItems.length)
-    }, APP_CONFIG.heroSlideIntervalMs)
-    return () => clearInterval(timer)
-  }, [heroItems.length])
-
-  const activeHero = heroItems[heroIndex % Math.max(1, heroItems.length)]
-
-  const continueItems = Object.entries(continueWatchingMap)
-    .sort((a, b) => b[1].updatedAt - a[1].updatedAt)
-    .slice(0, 12)
+  const {
+    activeHero,
+    isHeroSaved,
+    continueItems,
+    top10Movies,
+    isPopularLoading,
+    trendingMovies,
+    isTrendingMoviesLoading,
+    trendingTv,
+    isTrendingTvLoading,
+    popularMovies,
+    topRated,
+    isTopRatedLoading,
+    actionMovies,
+    isActionMoviesLoading,
+    removeProgress,
+    toggleWatchlist,
+  } = useHomePage()
 
   return (
     <div className="min-h-screen bg-background pb-20">
       <HomeHero
         activeHero={activeHero}
-        isSaved={
-          activeHero
-            ? isInWatchlist(activeHero.mediaType, activeHero.id)
-            : false
-        }
+        isSaved={isHeroSaved}
         onToggleWatchlist={toggleWatchlist}
       />
 
@@ -65,12 +41,12 @@ export function HomePage() {
 
         <MediaCarousel
           title="Top 10 Movies Today"
-          isLoading={popularMovies.isLoading}
+          isLoading={isPopularLoading}
         >
-          {(popularMovies.data?.results ?? []).slice(0, 10).map((item, idx) => (
+          {top10Movies.map((media, idx) => (
             <MediaCard
-              key={item.id}
-              media={normalizeMediaItem(item, "movie")}
+              key={media.id}
+              media={media}
               variant="top10"
               rank={idx + 1}
             />
@@ -79,38 +55,38 @@ export function HomePage() {
 
         <HomeMediaRail
           title="Trending Now"
-          items={trendingMovies.data?.results ?? []}
+          items={trendingMovies}
           mediaType="movie"
-          isLoading={trendingMovies.isLoading}
+          isLoading={isTrendingMoviesLoading}
           recentlyAddedCount={3}
         />
 
         <HomeMediaRail
           title="Popular Series"
-          items={trendingTv.data?.results ?? []}
+          items={trendingTv}
           mediaType="tv"
-          isLoading={trendingTv.isLoading}
+          isLoading={isTrendingTvLoading}
         />
 
         <HomeMediaRail
           title="Popular on amov"
-          items={popularMovies.data?.results ?? []}
+          items={popularMovies}
           mediaType="movie"
-          isLoading={popularMovies.isLoading}
+          isLoading={isPopularLoading}
         />
 
         <HomeMediaRail
           title="Critically Acclaimed"
-          items={topRated.data?.results ?? []}
+          items={topRated}
           mediaType="movie"
-          isLoading={topRated.isLoading}
+          isLoading={isTopRatedLoading}
         />
 
         <HomeMediaRail
           title="Action & Adventure"
-          items={actionMovies.data?.results ?? []}
+          items={actionMovies}
           mediaType="movie"
-          isLoading={actionMovies.isLoading}
+          isLoading={isActionMoviesLoading}
           className="pb-6"
         />
       </div>
