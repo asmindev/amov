@@ -1,32 +1,48 @@
 import React from "react"
 import {
+  createRootRoute,
   createRoute,
   createRouter,
-  createRootRoute,
 } from "@tanstack/react-router"
-import AppLayout from "@/components/layout/app-layout"
+import { AsyncBoundary } from "@/design-system/components/async-boundary"
+import { AppShell } from "@/shared/layout/app-shell"
 
 const rootRoute = createRootRoute({
-  component: AppLayout,
+  component: AppShell,
 })
 
-const LazyHome = React.lazy(() => import("@/pages/home/index.tsx"))
-const LazyDiscover = React.lazy(() => import("@/pages/discover/index.tsx"))
-const LazyMovieDetail = React.lazy(
-  () => import("@/pages/movie-detail/index.tsx")
+const LazyHome = React.lazy(() =>
+  import("@/features/home/home-page").then((m) => ({ default: m.HomePage }))
 )
-const LazyWatchlist = React.lazy(() => import("@/pages/watchlist/index.tsx"))
-const LazyNetflixPlayer = React.lazy(
-  () => import("@/pages/netflix-player/index.tsx")
+const LazyDiscover = React.lazy(() =>
+  import("@/features/discover/discover-page").then((m) => ({
+    default: m.DiscoverPage,
+  }))
 )
+const LazyMovieDetail = React.lazy(() =>
+  import("@/features/movie-detail/movie-detail-page").then((m) => ({
+    default: m.MovieDetailPage,
+  }))
+)
+const LazyWatchlist = React.lazy(() =>
+  import("@/features/watchlist/watchlist-page").then((m) => ({
+    default: m.WatchlistPage,
+  }))
+)
+const LazyPlayer = React.lazy(() =>
+  import("@/features/player/player-page").then((m) => ({
+    default: m.PlayerPage,
+  }))
+)
+const LazyAdmin = React.lazy(() => import("@/features/admin/index.tsx"))
 
 const homeRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/",
   component: () => (
-    <React.Suspense>
+    <AsyncBoundary>
       <LazyHome />
-    </React.Suspense>
+    </AsyncBoundary>
   ),
 })
 
@@ -36,127 +52,110 @@ const discoverRoute = createRoute({
   validateSearch: (
     search: Record<string, unknown>
   ): {
-    query?: string
     genres?: number[]
-    year?: string
-    providers?: number[]
     country?: string
-    sortBy?: string
-    type?: "all" | "movie" | "tv"
+    type?: "movie" | "tv"
   } => {
-    const parseNumberArray = (val: unknown): number[] | undefined => {
+    const parseNums = (val: unknown): number[] | undefined => {
       if (!val) return undefined
-      if (Array.isArray(val)) return val.map(Number).filter((n) => !isNaN(n))
-      if (typeof val === "string")
+      if (Array.isArray(val)) return val.map(Number).filter((n) => !Number.isNaN(n))
+      if (typeof val === "string") {
         return val
           .split(",")
           .map(Number)
-          .filter((n) => !isNaN(n))
+          .filter((n) => !Number.isNaN(n))
+      }
       return undefined
     }
-
     return {
-      query: search.query as string | undefined,
-      genres: parseNumberArray(search.genres),
-      providers: parseNumberArray(search.providers),
-      year: search.year as string | undefined,
-      country: search.country as string | undefined,
-      sortBy: search.sortBy as string | undefined,
-      type: search.type as "all" | "movie" | "tv" | undefined,
+      genres: parseNums(search.genres),
+      country: typeof search.country === "string" ? search.country : undefined,
+      type: search.type === "tv" ? "tv" : search.type === "movie" ? "movie" : undefined,
     }
   },
-  component: () => (
-    <React.Suspense>
-      <LazyDiscover />
-    </React.Suspense>
-  ),
+  component: function DiscoverRouteComponent() {
+    const search = discoverRoute.useSearch()
+    return (
+      <AsyncBoundary>
+        <LazyDiscover
+          initialType={search.type}
+          initialGenres={search.genres}
+          initialCountry={search.country}
+        />
+      </AsyncBoundary>
+    )
+  },
 })
 
-const mediaDetailRoute = createRoute({
+const movieDetailRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: "/$type/$id",
-  parseParams: (params) => ({
-    type: params.type === "tv" ? ("tv" as const) : ("movie" as const),
-    id: params.id,
-  }),
+  path: "/movie/$movieId",
   validateSearch: (
     search: Record<string, unknown>
-  ): { play?: boolean; season?: number; episode?: number } => {
-    return {
-      play: search.play === "true" || search.play === true,
-      season: search.season ? Number(search.season) : undefined,
-      episode: search.episode ? Number(search.episode) : undefined,
-    }
+  ): { type?: "movie" | "tv" } => ({
+    type: search.type === "tv" ? "tv" : "movie",
+  }),
+  component: function MovieDetailRouteComponent() {
+    const { movieId } = movieDetailRoute.useParams()
+    const { type } = movieDetailRoute.useSearch()
+    return (
+      <AsyncBoundary>
+        <LazyMovieDetail mediaId={movieId} mediaType={type ?? "movie"} />
+      </AsyncBoundary>
+    )
   },
-  component: () => (
-    <React.Suspense>
-      <LazyMovieDetail />
-    </React.Suspense>
-  ),
 })
 
 const watchlistRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/watchlist",
   component: () => (
-    <React.Suspense>
+    <AsyncBoundary>
       <LazyWatchlist />
-    </React.Suspense>
+    </AsyncBoundary>
   ),
 })
 
-const netflixPlayerRoute = createRoute({
+const watchRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: "/$type/$id/netflix",
+  path: "/watch/$mediaType/$id",
   parseParams: (params) => ({
-    type: params.type === "tv" ? ("tv" as const) : ("movie" as const),
+    mediaType: params.mediaType === "tv" ? ("tv" as const) : ("movie" as const),
     id: params.id,
   }),
   validateSearch: (
     search: Record<string, unknown>
-  ): { season?: number; episode?: number; room?: string } => {
-    return {
-      season: search.season ? Number(search.season) : undefined,
-      episode: search.episode ? Number(search.episode) : undefined,
-      room: typeof search.room === "string" ? search.room : undefined,
-    }
+  ): { s?: number; e?: number } => ({
+    s: search.s ? Number(search.s) : undefined,
+    e: search.e ? Number(search.e) : undefined,
+  }),
+  component: function WatchRouteComponent() {
+    const { mediaType, id } = watchRoute.useParams()
+    const { s, e } = watchRoute.useSearch()
+    return (
+      <AsyncBoundary>
+        <LazyPlayer mediaType={mediaType} id={id} season={s} episode={e} />
+      </AsyncBoundary>
+    )
   },
-  component: () => (
-    <React.Suspense>
-      <LazyNetflixPlayer />
-    </React.Suspense>
-  ),
 })
-
-const legacyNetflixPlayerRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: "/movie/$id/netflix",
-  component: () => (
-    <React.Suspense>
-      <LazyNetflixPlayer />
-    </React.Suspense>
-  ),
-})
-
-const LazyAdmin = React.lazy(() => import("@/pages/admin/index.tsx"))
 
 const adminRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/admin",
   component: () => (
-    <React.Suspense>
+    <AsyncBoundary>
       <LazyAdmin />
-    </React.Suspense>
+    </AsyncBoundary>
   ),
 })
 
 const routeTree = rootRoute.addChildren([
   homeRoute,
   discoverRoute,
-  mediaDetailRoute,
+  movieDetailRoute,
   watchlistRoute,
-  netflixPlayerRoute,
-  legacyNetflixPlayerRoute,
+  watchRoute,
   adminRoute,
 ])
 

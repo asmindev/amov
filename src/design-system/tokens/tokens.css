@@ -1,0 +1,39 @@
+/* Semantic Design System Tokens — Netflix-inspired Cinematic Dark UI */
+:root {
+  --ds-canvas: #09090b;
+  --ds-surface-1: #111114;
+  --ds-surface-2: #18181c;
+  --ds-surface-3: #222228;
+  --ds-surface-glass: rgba(12, 12, 16, 0.78);
+
+  --ds-text-primary: #fafafa;
+  --ds-text-secondary: #b4b4be;
+  --ds-text-muted: #71717a;
+
+  --ds-brand: #e50914;
+  --ds-brand-hover: #f6121d;
+  --ds-border-subtle: rgba(255, 255, 255, 0.08);
+  --ds-border-strong: rgba(255, 255, 255, 0.16);
+
+  --ds-radius-sm: 6px;
+  --ds-radius-md: 10px;
+  --ds-radius-lg: 14px;
+  --ds-radius-pill: 9999px;
+
+  --ds-duration-fast: 150ms;
+  --ds-duration-base: 250ms;
+  --ds-duration-slow: 400ms;
+
+  --ds-z-nav: 40;
+  --ds-z-dropdown: 50;
+  --ds-z-modal: 60;
+  --ds-z-player-overlay: 70;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
