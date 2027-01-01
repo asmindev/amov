@@ -30,6 +30,7 @@ export function PlayerPage({ mediaType, id, season, episode }: PlayerPageProps) 
   const navigate = useNavigate()
   const videoRef = useRef<HTMLVideoElement | null>(null)
   const containerRef = useRef<HTMLDivElement | null>(null)
+  const timelineRef = useRef<HTMLDivElement | null>(null)
   const engineRef = useRef<StreamEngineHandle | null>(null)
   const hideUiTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -111,11 +112,14 @@ export function PlayerPage({ mediaType, id, season, episode }: PlayerPageProps) 
   const [buffering, setBuffering] = useState(true)
   const [currentTime, setCurrentTime] = useState(0)
   const [duration, setDuration] = useState(0)
+  const [bufferedPct, setBufferedPct] = useState(0)
   const [volume, setVolume] = useState(1)
   const [muted, setMuted] = useState(false)
   const [uiVisible, setUiVisible] = useState(true)
+  const [hoverTime, setHoverTime] = useState<number | null>(null)
+  const [hoverX, setHoverX] = useState(0)
   const [openMenu, setOpenMenu] = useState<
-    "provider" | "quality" | "audio" | "subtitles" | null
+    "provider" | "quality" | "audioSub" | null
   >(null)
   const [streamError, setStreamError] = useState<PlayerError | null>(null)
 
@@ -134,10 +138,9 @@ export function PlayerPage({ mediaType, id, season, episode }: PlayerPageProps) 
     if (hideUiTimerRef.current) clearTimeout(hideUiTimerRef.current)
     hideUiTimerRef.current = setTimeout(() => {
       setUiVisible(false)
-    }, 3200)
+    }, 3000)
   }, [])
 
-  // Attach decoupled stream engine whenever activeSource changes
   useEffect(() => {
     const video = videoRef.current
     if (!video || !activeSource) return
@@ -194,7 +197,6 @@ export function PlayerPage({ mediaType, id, season, episode }: PlayerPageProps) 
     getProgress,
   ])
 
-  // Auto-advance provider if /sources returns 404/empty
   useEffect(() => {
     if (sourcesQuery.isError && providerIdx + 1 < providers.length) {
       const t = setTimeout(() => {
@@ -205,7 +207,6 @@ export function PlayerPage({ mediaType, id, season, episode }: PlayerPageProps) 
     }
   }, [sourcesQuery.isError, providerIdx, providers.length])
 
-  // Periodic progress save
   useEffect(() => {
     if (!detail || currentTime < 5) return
     const timer = setInterval(() => {
@@ -223,7 +224,17 @@ export function PlayerPage({ mediaType, id, season, episode }: PlayerPageProps) 
       })
     }, PLAYER_CONFIG.progressSyncIntervalMs)
     return () => clearInterval(timer)
-  }, [detail, id, mediaType, title, season, episode, currentTime, duration, saveProgress])
+  }, [
+    detail,
+    id,
+    mediaType,
+    title,
+    season,
+    episode,
+    currentTime,
+    duration,
+    saveProgress,
+  ])
 
   const togglePlay = useCallback(() => {
     const v = videoRef.current
@@ -239,11 +250,48 @@ export function PlayerPage({ mediaType, id, season, episode }: PlayerPageProps) 
     else void el.requestFullscreen()
   }, [])
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code === "Space" || e.key.toLowerCase() === "k") {
+        e.preventDefault()
+        togglePlay()
+        showUiTemporarily()
+      } else if (e.key.toLowerCase() === "f") {
+        e.preventDefault()
+        toggleFullscreen()
+      } else if (e.key === "ArrowRight" && videoRef.current) {
+        videoRef.current.currentTime += 10
+        showUiTemporarily()
+      } else if (e.key === "ArrowLeft" && videoRef.current) {
+        videoRef.current.currentTime -= 10
+        showUiTemporarily()
+      }
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [togglePlay, toggleFullscreen, showUiTemporarily])
+
+  const progressPct = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0
+
+  const handleTimelineSeek = (clientX: number) => {
+    const el = timelineRef.current
+    const v = videoRef.current
+    if (!el || !v || !duration) return
+    const rect = el.getBoundingClientRect()
+    const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width))
+    const t = ratio * duration
+    v.currentTime = t
+    setCurrentTime(t)
+  }
+
   return (
     <div
       ref={containerRef}
       onMouseMove={showUiTemporarily}
-      className="relative h-screen w-screen overflow-hidden bg-black select-none"
+      className={cn(
+        "relative h-screen w-screen overflow-hidden bg-black select-none",
+        !uiVisible && playing && !openMenu ? "cursor-none" : "cursor-default"
+      )}
     >
       <video
         ref={videoRef}
@@ -258,7 +306,15 @@ export function PlayerPage({ mediaType, id, season, episode }: PlayerPageProps) 
         onPause={() => setPlaying(false)}
         onWaiting={() => setBuffering(true)}
         onPlaying={() => setBuffering(false)}
-        onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
+        onTimeUpdate={(e) => {
+          const v = e.currentTarget
+          setCurrentTime(v.currentTime)
+          if (v.buffered.length > 0 && v.duration > 0) {
+            setBufferedPct(
+              Math.min(100, (v.buffered.end(v.buffered.length - 1) / v.duration) * 100)
+            )
+          }
+        }}
         onDurationChange={(e) => setDuration(e.currentTarget.duration || 0)}
         className="h-full w-full object-contain"
       />
@@ -273,7 +329,7 @@ export function PlayerPage({ mediaType, id, season, episode }: PlayerPageProps) 
         subBg={subBg}
       />
 
-      {/* ── Buffering / Connecting Overlay ── */}
+      {/* Buffering / Connecting */}
       {(sourcesQuery.isLoading || buffering) && !streamError && (
         <div className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-black/35">
           <div className="h-10 w-10 animate-spin rounded-full border-2 border-white/20 border-t-[#e50914]" />
@@ -285,9 +341,9 @@ export function PlayerPage({ mediaType, id, season, episode }: PlayerPageProps) 
         </div>
       )}
 
-      {/* ── Error Overlay ── */}
+      {/* Error Overlay */}
       {streamError && (
-        <div className="absolute inset-0 z-40 flex flex-col items-center justify-center gap-3 bg-black/85 px-6 text-center">
+        <div className="absolute inset-0 z-40 flex flex-col items-center justify-center gap-3 bg-black/90 px-6 text-center">
           <Icon name="wifi_off" size={44} className="text-[#e50914]" />
           <h2 className="text-lg font-bold text-white">{streamError.message}</h2>
           <p className="max-w-md text-sm text-zinc-400">{streamError.details}</p>
@@ -298,43 +354,39 @@ export function PlayerPage({ mediaType, id, season, episode }: PlayerPageProps) 
               setQualityIdx(0)
               setProviderIdx(0)
             }}
-            className="mt-2 rounded-lg bg-[#e50914] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#f6121d]"
+            className="mt-2 rounded-[4px] bg-[#e50914] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#f6121d]"
           >
-            Retry Playback
+            Try Again
           </button>
         </div>
       )}
 
-      {/* ── Top Bar ── */}
+      {/* Top Controls */}
       <div
         className={cn(
-          "absolute inset-x-0 top-0 z-30 flex items-center justify-between bg-gradient-to-b from-black/85 to-transparent px-4 py-4 transition-opacity duration-300 sm:px-6",
-          uiVisible ? "opacity-100" : "pointer-events-none opacity-0"
+          "absolute inset-x-0 top-0 z-30 flex items-center justify-between bg-gradient-to-b from-black/85 to-transparent px-4 py-4 transition-opacity duration-300 sm:px-8",
+          uiVisible || openMenu ? "opacity-100" : "pointer-events-none opacity-0"
         )}
       >
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() =>
-              void navigate({
-                to: "/movie/$movieId",
-                params: { movieId: id },
-                search: { type: mediaType },
-              })
-            }
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur transition hover:bg-white/20"
-          >
-            <Icon name="arrow_back" size={20} />
-          </button>
-          <div>
-            <h1 className="text-sm font-bold text-white sm:text-base">{title}</h1>
-            {mediaType === "tv" && season && episode && (
-              <p className="text-xs text-zinc-400">
-                Season {season} · Episode {episode}
-              </p>
-            )}
-          </div>
-        </div>
+        <button
+          type="button"
+          onClick={() =>
+            void navigate({
+              to: "/movie/$movieId",
+              params: { movieId: id },
+              search: { type: mediaType },
+            })
+          }
+          className="inline-flex items-center gap-2 text-white/90 transition hover:text-white"
+        >
+          <Icon name="arrow_back" size={28} />
+          <span className="text-sm font-semibold sm:text-base">{title}</span>
+          {mediaType === "tv" && season && episode && (
+            <span className="text-xs text-zinc-400 sm:text-sm">
+              S{season}:E{episode}
+            </span>
+          )}
+        </button>
 
         <div className="relative">
           <button
@@ -342,13 +394,13 @@ export function PlayerPage({ mediaType, id, season, episode }: PlayerPageProps) 
             onClick={() =>
               setOpenMenu((m) => (m === "provider" ? null : "provider"))
             }
-            className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-3 py-1.5 text-xs font-semibold text-white ring-1 ring-white/15 backdrop-blur hover:bg-white/20"
+            className="inline-flex items-center gap-1.5 rounded-[4px] bg-white/10 px-3 py-1.5 text-xs font-medium text-white backdrop-blur transition hover:bg-white/20"
           >
             <Icon name="dns" size={16} />
             {activeProvider}
           </button>
           {openMenu === "provider" && (
-            <div className="absolute right-0 mt-2 w-44 rounded-xl border border-white/10 bg-[var(--ds-surface-2)] p-1.5 shadow-2xl">
+            <div className="absolute right-0 mt-2 w-44 rounded-[4px] bg-[#181818] p-1.5 shadow-2xl ring-1 ring-white/15">
               {providers.map((p, idx) => (
                 <button
                   key={p}
@@ -361,10 +413,10 @@ export function PlayerPage({ mediaType, id, season, episode }: PlayerPageProps) 
                     setOpenMenu(null)
                   }}
                   className={cn(
-                    "flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-medium transition",
+                    "flex w-full items-center justify-between rounded-[2px] px-3 py-2 text-xs font-medium",
                     idx === providerIdx
                       ? "bg-[#e50914] text-white"
-                      : "text-zinc-300 hover:bg-white/10"
+                      : "text-zinc-300 hover:bg-[#2a2a2a]"
                   )}
                 >
                   <span>{p}</span>
@@ -376,35 +428,63 @@ export function PlayerPage({ mediaType, id, season, episode }: PlayerPageProps) 
         </div>
       </div>
 
-      {/* ── Bottom Controls ── */}
+      {/* Bottom Netflix Controls */}
       <div
         className={cn(
-          "absolute inset-x-0 bottom-0 z-30 bg-gradient-to-t from-black/90 via-black/55 to-transparent px-4 pt-10 pb-4 transition-opacity duration-300 sm:px-6",
-          uiVisible ? "opacity-100" : "pointer-events-none opacity-0"
+          "absolute inset-x-0 bottom-0 z-30 bg-gradient-to-t from-black/95 via-black/60 to-transparent px-4 pt-12 pb-5 transition-opacity duration-300 sm:px-8",
+          uiVisible || openMenu ? "opacity-100" : "pointer-events-none opacity-0"
         )}
       >
-        {/* Seekbar */}
-        <input
-          type="range"
-          min={0}
-          max={duration || 100}
-          value={currentTime}
-          onChange={(e) => {
-            const t = Number(e.target.value)
-            if (videoRef.current) videoRef.current.currentTime = t
-            setCurrentTime(t)
+        {/* Custom Netflix Hover-Expanding Progress Bar */}
+        <div
+          ref={timelineRef}
+          onClick={(e) => handleTimelineSeek(e.clientX)}
+          onMouseMove={(e) => {
+            if (!timelineRef.current || !duration) return
+            const rect = timelineRef.current.getBoundingClientRect()
+            const ratio = Math.min(
+              1,
+              Math.max(0, (e.clientX - rect.left) / rect.width)
+            )
+            setHoverTime(ratio * duration)
+            setHoverX(e.clientX - rect.left)
           }}
-          className="mb-3 h-1.5 w-full cursor-pointer accent-[#e50914]"
-        />
+          onMouseLeave={() => setHoverTime(null)}
+          className="group/bar relative mb-3 flex h-5 cursor-pointer items-center"
+        >
+          {hoverTime !== null && (
+            <div
+              className="pointer-events-none absolute -top-7 -translate-x-1/2 rounded-[2px] bg-[#181818] px-2 py-0.5 text-[11px] font-semibold text-white ring-1 ring-white/20"
+              style={{ left: `${hoverX}px` }}
+            >
+              {formatTimeClock(hoverTime)}
+            </div>
+          )}
 
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="relative h-[3px] w-full rounded-full bg-white/25 transition-all duration-150 group-hover/bar:h-[7px]">
+            <div
+              className="absolute inset-y-0 left-0 rounded-full bg-white/40"
+              style={{ width: `${bufferedPct}%` }}
+            />
+            <div
+              className="absolute inset-y-0 left-0 rounded-full bg-[#e50914]"
+              style={{ width: `${progressPct}%` }}
+            />
+            <div
+              className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 scale-0 rounded-full bg-[#e50914] shadow transition-transform group-hover/bar:scale-100"
+              style={{ left: `${progressPct}%` }}
+            />
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 sm:gap-5">
             <button
               type="button"
               onClick={togglePlay}
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-black transition hover:scale-105"
+              className="text-white transition hover:scale-110"
             >
-              <Icon name={playing ? "pause" : "play_arrow"} filled size={24} />
+              <Icon name={playing ? "pause" : "play_arrow"} filled size={32} />
             </button>
 
             <button
@@ -412,9 +492,9 @@ export function PlayerPage({ mediaType, id, season, episode }: PlayerPageProps) 
               onClick={() => {
                 if (videoRef.current) videoRef.current.currentTime -= 10
               }}
-              className="rounded-full p-2 text-zinc-200 hover:bg-white/10"
+              className="text-white/90 transition hover:scale-110 hover:text-white"
             >
-              <Icon name="replay_10" size={22} />
+              <Icon name="replay_10" size={26} />
             </button>
 
             <button
@@ -422,74 +502,64 @@ export function PlayerPage({ mediaType, id, season, episode }: PlayerPageProps) 
               onClick={() => {
                 if (videoRef.current) videoRef.current.currentTime += 10
               }}
-              className="rounded-full p-2 text-zinc-200 hover:bg-white/10"
+              className="text-white/90 transition hover:scale-110 hover:text-white"
             >
-              <Icon name="forward_10" size={22} />
+              <Icon name="forward_10" size={26} />
             </button>
 
-            <button
-              type="button"
-              onClick={() => {
-                const v = videoRef.current
-                if (!v) return
-                v.muted = !v.muted
-                setMuted(v.muted)
-              }}
-              className="rounded-full p-2 text-zinc-200 hover:bg-white/10"
-            >
-              <Icon
-                name={muted || volume === 0 ? "volume_off" : "volume_up"}
-                size={20}
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const v = videoRef.current
+                  if (!v) return
+                  v.muted = !v.muted
+                  setMuted(v.muted)
+                }}
+                className="text-white/90 transition hover:text-white"
+              >
+                <Icon
+                  name={muted || volume === 0 ? "volume_off" : "volume_up"}
+                  size={24}
+                />
+              </button>
+              <input
+                type="range"
+                min={0}
+                max={1}
+                step={0.05}
+                value={muted ? 0 : volume}
+                onChange={(e) => {
+                  const val = Number(e.target.value)
+                  if (videoRef.current) {
+                    videoRef.current.volume = val
+                    videoRef.current.muted = val === 0
+                  }
+                  setVolume(val)
+                  setMuted(val === 0)
+                }}
+                className="hidden w-20 cursor-pointer accent-[#e50914] sm:block"
               />
-            </button>
-            <input
-              type="range"
-              min={0}
-              max={1}
-              step={0.05}
-              value={muted ? 0 : volume}
-              onChange={(e) => {
-                const val = Number(e.target.value)
-                if (videoRef.current) {
-                  videoRef.current.volume = val
-                  videoRef.current.muted = val === 0
-                }
-                setVolume(val)
-                setMuted(val === 0)
-              }}
-              className="hidden w-20 cursor-pointer accent-white sm:block"
-            />
+            </div>
 
-            <span className="ml-1 text-xs font-medium text-zinc-300 tabular-nums">
+            <span className="text-xs font-medium text-zinc-300 tabular-nums">
               {formatTimeClock(currentTime)} / {formatTimeClock(duration)}
             </span>
           </div>
 
-          {/* Right Controls */}
-          <div className="relative flex items-center gap-1.5">
-            {/* Subtitles + Manual Sync */}
+          <div className="relative flex items-center gap-3 sm:gap-4">
             <button
               type="button"
               onClick={() =>
-                setOpenMenu((m) => (m === "subtitles" ? null : "subtitles"))
+                setOpenMenu((m) => (m === "audioSub" ? null : "audioSub"))
               }
-              className={cn(
-                "rounded-lg p-2 transition hover:bg-white/10",
-                selectedSubUrl ? "text-[#e50914]" : "text-zinc-200"
-              )}
+              className="inline-flex items-center gap-1.5 text-white/90 transition hover:scale-105 hover:text-white"
             >
-              <Icon name="subtitles" size={21} />
+              <Icon name="subtitles" size={24} />
+              <span className="hidden text-xs font-medium sm:inline">
+                Audio &amp; Subtitles
+              </span>
             </button>
-
-            {audioTracks.length > 1 && (
-              <button
-                type="button"
-                onClick={() => setOpenMenu((m) => (m === "audio" ? null : "audio"))}
-                className="rounded-lg p-2 text-zinc-200 hover:bg-white/10"
-              >
-                <Icon name="graphic_eq" size={21} />
-              </button>
-            )}
 
             {sources.length > 1 && (
               <button
@@ -497,7 +567,7 @@ export function PlayerPage({ mediaType, id, season, episode }: PlayerPageProps) 
                 onClick={() =>
                   setOpenMenu((m) => (m === "quality" ? null : "quality"))
                 }
-                className="rounded-lg px-2.5 py-1 text-xs font-semibold text-zinc-200 ring-1 ring-white/15 hover:bg-white/10"
+                className="rounded-[2px] border border-white/30 px-2 py-0.5 text-xs font-semibold text-white hover:border-white"
               >
                 {activeSource?.quality || "Auto"}
               </button>
@@ -506,76 +576,118 @@ export function PlayerPage({ mediaType, id, season, episode }: PlayerPageProps) 
             <button
               type="button"
               onClick={toggleFullscreen}
-              className="rounded-lg p-2 text-zinc-200 hover:bg-white/10"
+              className="text-white/90 transition hover:scale-110 hover:text-white"
             >
-              <Icon name="fullscreen" size={22} />
+              <Icon name="fullscreen" size={28} />
             </button>
 
-            {/* Popover Menus */}
-            {openMenu === "subtitles" && (
-              <div className="absolute right-0 bottom-12 w-72 rounded-xl border border-white/10 bg-[var(--ds-surface-2)] p-3 shadow-2xl">
-                <div className="mb-2 flex items-center justify-between">
-                  <span className="text-xs font-bold text-white">Subtitles</span>
-                  <div className="flex items-center gap-1.5 text-xs">
-                    <button
-                      type="button"
-                      onClick={() => setSubOffset(Number((subOffset - 0.5).toFixed(1)))}
-                      className="rounded bg-white/10 px-2 py-0.5 text-white hover:bg-white/20"
-                    >
-                      -0.5s
-                    </button>
-                    <span className="w-10 text-center text-zinc-300 tabular-nums">
-                      {subOffset > 0 ? `+${subOffset}` : subOffset}s
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setSubOffset(Number((subOffset + 0.5).toFixed(1)))}
-                      className="rounded bg-white/10 px-2 py-0.5 text-white hover:bg-white/20"
-                    >
-                      +0.5s
-                    </button>
+            {/* Audio & Subtitles Popover */}
+            {openMenu === "audioSub" && (
+              <div className="absolute right-0 bottom-12 w-80 rounded-[4px] bg-[#181818] p-4 shadow-2xl ring-1 ring-white/15">
+                <div className="grid grid-cols-1 gap-4">
+                  {audioTracks.length > 1 && (
+                    <div>
+                      <p className="mb-1.5 text-xs font-bold text-zinc-400 uppercase">
+                        Audio
+                      </p>
+                      <div className="space-y-1">
+                        {audioTracks.map((t) => (
+                          <button
+                            key={t.id}
+                            type="button"
+                            onClick={() => {
+                              engineRef.current?.setAudioTrack(t.id)
+                              setSelectedAudio(t.id)
+                            }}
+                            className={cn(
+                              "flex w-full items-center justify-between rounded-[2px] px-2.5 py-1.5 text-xs",
+                              t.id === selectedAudio
+                                ? "bg-white/15 font-semibold text-white"
+                                : "text-zinc-300 hover:bg-white/10"
+                            )}
+                          >
+                            <span>{t.name}</span>
+                            {t.id === selectedAudio && (
+                              <Icon name="check" size={14} />
+                            )}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  <div>
+                    <div className="mb-2 flex items-center justify-between">
+                      <p className="text-xs font-bold text-zinc-400 uppercase">
+                        Subtitles
+                      </p>
+                      <div className="flex items-center gap-1.5 text-xs">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setSubOffset(Number((subOffset - 0.5).toFixed(1)))
+                          }
+                          className="rounded bg-[#2a2a2a] px-2 py-0.5 text-white hover:bg-[#3a3a3a]"
+                        >
+                          -0.5s
+                        </button>
+                        <span className="w-10 text-center text-zinc-300 tabular-nums">
+                          {subOffset > 0 ? `+${subOffset}` : subOffset}s
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setSubOffset(Number((subOffset + 0.5).toFixed(1)))
+                          }
+                          className="rounded bg-[#2a2a2a] px-2 py-0.5 text-white hover:bg-[#3a3a3a]"
+                        >
+                          +0.5s
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="max-h-48 space-y-1 overflow-y-auto">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedSubUrl(null)}
+                        className={cn(
+                          "flex w-full items-center justify-between rounded-[2px] px-2.5 py-1.5 text-left text-xs",
+                          !selectedSubUrl
+                            ? "bg-white/15 font-semibold text-white"
+                            : "text-zinc-300 hover:bg-white/10"
+                        )}
+                      >
+                        <span>Off</span>
+                        {!selectedSubUrl && <Icon name="check" size={14} />}
+                      </button>
+                      {subtitles.map((s) => (
+                        <button
+                          key={s.url}
+                          type="button"
+                          onClick={() => setSelectedSubUrl(s.url)}
+                          className={cn(
+                            "flex w-full items-center justify-between gap-2 rounded-[2px] px-2.5 py-1.5 text-left text-xs",
+                            selectedSubUrl === s.url
+                              ? "bg-white/15 font-semibold text-white"
+                              : "text-zinc-300 hover:bg-white/10"
+                          )}
+                        >
+                          <span className="truncate">
+                            {s.label || s.language || s.lang}
+                          </span>
+                          {selectedSubUrl === s.url && (
+                            <Icon name="check" size={14} />
+                          )}
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                </div>
-                <div className="max-h-52 space-y-1 overflow-y-auto">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedSubUrl(null)
-                      setOpenMenu(null)
-                    }}
-                    className={cn(
-                      "block w-full rounded-lg px-2.5 py-1.5 text-left text-xs",
-                      !selectedSubUrl
-                        ? "bg-[#e50914] text-white"
-                        : "text-zinc-300 hover:bg-white/10"
-                    )}
-                  >
-                    Off
-                  </button>
-                  {subtitles.map((s) => (
-                    <button
-                      key={s.url}
-                      type="button"
-                      onClick={() => {
-                        setSelectedSubUrl(s.url)
-                        setOpenMenu(null)
-                      }}
-                      className={cn(
-                        "block w-full truncate rounded-lg px-2.5 py-1.5 text-left text-xs",
-                        selectedSubUrl === s.url
-                          ? "bg-[#e50914] text-white"
-                          : "text-zinc-300 hover:bg-white/10"
-                      )}
-                    >
-                      {s.label || s.language || s.lang}
-                    </button>
-                  ))}
                 </div>
               </div>
             )}
 
             {openMenu === "quality" && (
-              <div className="absolute right-0 bottom-12 w-40 rounded-xl border border-white/10 bg-[var(--ds-surface-2)] p-1.5 shadow-2xl">
+              <div className="absolute right-0 bottom-12 w-36 rounded-[4px] bg-[#181818] p-1.5 shadow-2xl ring-1 ring-white/15">
                 {sources.map((s, idx) => (
                   <button
                     key={`${s.quality}-${idx}`}
@@ -585,37 +697,13 @@ export function PlayerPage({ mediaType, id, season, episode }: PlayerPageProps) 
                       setOpenMenu(null)
                     }}
                     className={cn(
-                      "block w-full rounded-lg px-3 py-1.5 text-left text-xs font-medium",
+                      "block w-full rounded-[2px] px-3 py-1.5 text-left text-xs font-medium",
                       idx === qualityIdx
                         ? "bg-[#e50914] text-white"
-                        : "text-zinc-300 hover:bg-white/10"
+                        : "text-zinc-300 hover:bg-[#2a2a2a]"
                     )}
                   >
                     {s.quality}
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {openMenu === "audio" && (
-              <div className="absolute right-0 bottom-12 w-48 rounded-xl border border-white/10 bg-[var(--ds-surface-2)] p-1.5 shadow-2xl">
-                {audioTracks.map((t) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => {
-                      engineRef.current?.setAudioTrack(t.id)
-                      setSelectedAudio(t.id)
-                      setOpenMenu(null)
-                    }}
-                    className={cn(
-                      "block w-full rounded-lg px-3 py-1.5 text-left text-xs font-medium",
-                      t.id === selectedAudio
-                        ? "bg-[#e50914] text-white"
-                        : "text-zinc-300 hover:bg-white/10"
-                    )}
-                  >
-                    {t.name}
                   </button>
                 ))}
               </div>

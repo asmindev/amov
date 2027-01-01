@@ -14,19 +14,14 @@ const rootRoute = createRootRoute({
 const LazyHome = React.lazy(() =>
   import("@/features/home/home-page").then((m) => ({ default: m.HomePage }))
 )
-const LazyDiscover = React.lazy(() =>
-  import("@/features/discover/discover-page").then((m) => ({
-    default: m.DiscoverPage,
+const LazySearch = React.lazy(() =>
+  import("@/features/search/search-page").then((m) => ({
+    default: m.SearchPage,
   }))
 )
 const LazyMovieDetail = React.lazy(() =>
   import("@/features/movie-detail/movie-detail-page").then((m) => ({
     default: m.MovieDetailPage,
-  }))
-)
-const LazyWatchlist = React.lazy(() =>
-  import("@/features/watchlist/watchlist-page").then((m) => ({
-    default: m.WatchlistPage,
   }))
 )
 const LazyPlayer = React.lazy(() =>
@@ -46,42 +41,25 @@ const homeRoute = createRoute({
   ),
 })
 
-const discoverRoute = createRoute({
+const searchRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: "/discover",
+  path: "/search",
   validateSearch: (
     search: Record<string, unknown>
-  ): {
-    genres?: number[]
-    country?: string
-    type?: "movie" | "tv"
-  } => {
-    const parseNums = (val: unknown): number[] | undefined => {
-      if (!val) return undefined
-      if (Array.isArray(val)) return val.map(Number).filter((n) => !Number.isNaN(n))
-      if (typeof val === "string") {
-        return val
-          .split(",")
-          .map(Number)
-          .filter((n) => !Number.isNaN(n))
-      }
-      return undefined
-    }
-    return {
-      genres: parseNums(search.genres),
-      country: typeof search.country === "string" ? search.country : undefined,
-      type: search.type === "tv" ? "tv" : search.type === "movie" ? "movie" : undefined,
-    }
-  },
-  component: function DiscoverRouteComponent() {
-    const search = discoverRoute.useSearch()
+  ): { q?: string; type?: "movie" | "tv" } => ({
+    q: typeof search.q === "string" ? search.q : undefined,
+    type:
+      search.type === "tv"
+        ? "tv"
+        : search.type === "movie"
+          ? "movie"
+          : undefined,
+  }),
+  component: function SearchRouteComponent() {
+    const { q, type } = searchRoute.useSearch()
     return (
       <AsyncBoundary>
-        <LazyDiscover
-          initialType={search.type}
-          initialGenres={search.genres}
-          initialCountry={search.country}
-        />
+        <LazySearch initialQuery={q} initialType={type} />
       </AsyncBoundary>
     )
   },
@@ -104,16 +82,6 @@ const movieDetailRoute = createRoute({
       </AsyncBoundary>
     )
   },
-})
-
-const watchlistRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: "/watchlist",
-  component: () => (
-    <AsyncBoundary>
-      <LazyWatchlist />
-    </AsyncBoundary>
-  ),
 })
 
 const watchRoute = createRoute({
@@ -152,9 +120,8 @@ const adminRoute = createRoute({
 
 const routeTree = rootRoute.addChildren([
   homeRoute,
-  discoverRoute,
+  searchRoute,
   movieDetailRoute,
-  watchlistRoute,
   watchRoute,
   adminRoute,
 ])

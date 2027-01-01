@@ -4,23 +4,21 @@ import { Icon } from "./icon"
 
 interface MediaCarouselProps {
   title: string
-  subtitle?: string
-  action?: ReactNode
   children: ReactNode
   isLoading?: boolean
   skeletonCount?: number
+  skeletonAspect?: "video" | "poster"
   cardWidthClass?: string
   className?: string
 }
 
 export function MediaCarousel({
   title,
-  subtitle,
-  action,
   children,
   isLoading = false,
   skeletonCount = 7,
-  cardWidthClass = "w-[155px] sm:w-[178px] md:w-[195px]",
+  skeletonAspect = "video",
+  cardWidthClass = "w-[210px] sm:w-[240px] lg:w-[270px]",
   className,
 }: MediaCarouselProps) {
   const scrollerRef = useRef<HTMLDivElement | null>(null)
@@ -28,60 +26,59 @@ export function MediaCarousel({
   const scrollByAmount = (direction: -1 | 1) => {
     const el = scrollerRef.current
     if (!el) return
-    const amount = Math.max(320, el.clientWidth * 0.78)
+    const amount = Math.max(320, el.clientWidth * 0.85)
     el.scrollBy({ left: direction * amount, behavior: "smooth" })
   }
 
   return (
-    <section className={cn("relative space-y-3.5", className)}>
-      <div className="flex items-end justify-between px-4 sm:px-6 lg:px-10">
-        <div>
-          <h2 className="font-heading text-lg font-bold tracking-tight text-white sm:text-xl">
-            {title}
-          </h2>
-          {subtitle && (
-            <p className="mt-0.5 text-xs text-zinc-400">{subtitle}</p>
-          )}
-        </div>
-        <div className="flex items-center gap-2">
-          {action}
-          <div className="hidden items-center gap-1.5 sm:flex">
-            <button
-              type="button"
-              aria-label={`Scroll ${title} left`}
-              onClick={() => scrollByAmount(-1)}
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-white/5 text-zinc-300 ring-1 ring-white/10 transition hover:bg-white/15 hover:text-white"
-            >
-              <Icon name="chevron_left" size={20} />
-            </button>
-            <button
-              type="button"
-              aria-label={`Scroll ${title} right`}
-              onClick={() => scrollByAmount(1)}
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-white/5 text-zinc-300 ring-1 ring-white/10 transition hover:bg-white/15 hover:text-white"
-            >
-              <Icon name="chevron_right" size={20} />
-            </button>
-          </div>
-        </div>
-      </div>
+    <section
+      className={cn(
+        "group/rail relative z-10 hover:z-40 focus-within:z-40",
+        className
+      )}
+    >
+      <h2 className="mb-2.5 px-4 text-base font-semibold tracking-tight text-[#e5e5e5] sm:px-6 md:text-xl lg:px-[4%]">
+        {title}
+      </h2>
 
-      <div
-        ref={scrollerRef}
-        className="no-scrollbar flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-4 pb-2 sm:gap-4 sm:px-6 lg:px-10"
-      >
-        {isLoading
-          ? Array.from({ length: skeletonCount }).map((_, idx) => (
-              <div
-                key={idx}
-                className={cn(
-                  "shrink-0 animate-pulse rounded-xl bg-white/[0.06]",
-                  cardWidthClass,
-                  "aspect-[2/3]"
-                )}
-              />
-            ))
-          : children}
+      <div className="relative">
+        {/* Left full-height hover arrow */}
+        <button
+          type="button"
+          aria-label={`Scroll ${title} left`}
+          onClick={() => scrollByAmount(-1)}
+          className="absolute inset-y-0 left-0 z-30 hidden w-12 items-center justify-center bg-black/55 text-white opacity-0 transition-opacity duration-200 group-hover/rail:opacity-100 hover:bg-black/75 md:flex"
+        >
+          <Icon name="chevron_left" size={32} />
+        </button>
+
+        {/* Right full-height hover arrow */}
+        <button
+          type="button"
+          aria-label={`Scroll ${title} right`}
+          onClick={() => scrollByAmount(1)}
+          className="absolute inset-y-0 right-0 z-30 hidden w-12 items-center justify-center bg-black/55 text-white opacity-0 transition-opacity duration-200 group-hover/rail:opacity-100 hover:bg-black/75 md:flex"
+        >
+          <Icon name="chevron_right" size={32} />
+        </button>
+
+        <div
+          ref={scrollerRef}
+          className="no-scrollbar flex gap-1.5 overflow-x-auto overflow-y-visible px-4 py-2 sm:px-6 lg:px-[4%]"
+        >
+          {isLoading
+            ? Array.from({ length: skeletonCount }).map((_, idx) => (
+                <div
+                  key={idx}
+                  className={cn(
+                    "shrink-0 animate-pulse rounded-[4px] bg-[#232323]",
+                    cardWidthClass,
+                    skeletonAspect === "poster" ? "aspect-[2/3]" : "aspect-video"
+                  )}
+                />
+              ))
+            : children}
+        </div>
       </div>
     </section>
   )

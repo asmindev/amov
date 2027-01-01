@@ -2,11 +2,10 @@ import { useEffect, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { APP_CONFIG } from "@/core/config/app.config"
-import { cn, formatRating } from "@/core/utils"
+import { cn } from "@/core/utils"
 import { Icon } from "@/design-system/components/icon"
 import { MediaCard } from "@/design-system/components/media-card"
 import { MediaCarousel } from "@/design-system/components/media-carousel"
-import { getQualityLabel } from "@/domain/helpers/media-badges"
 import { getTmdbImageUrl } from "@/domain/helpers/tmdb-image"
 import { normalizeMediaItem } from "@/domain/types/media.types"
 import { tmdbQueries } from "@/services/tmdb/tmdb.queries"
@@ -45,59 +44,50 @@ export function HomePage() {
   const heroBackdrop = activeHero
     ? getTmdbImageUrl(activeHero.backdropPath, "original")
     : null
+  const heroPoster = activeHero
+    ? getTmdbImageUrl(activeHero.posterPath || activeHero.backdropPath, "w780")
+    : null
 
   const continueItems = Object.entries(continueWatchingMap)
     .sort((a, b) => b[1].updatedAt - a[1].updatedAt)
     .slice(0, 12)
 
   return (
-    <div className="min-h-screen pb-16">
-      {/* ── Cinematic Hero Billboard ── */}
-      <section className="relative h-[74vh] min-h-[520px] max-h-[820px] w-full overflow-hidden bg-black">
+    <div className="min-h-screen bg-[#141414] pb-20">
+      {/* ── DESKTOP HERO BILLBOARD ── */}
+      <section className="relative hidden h-[82vh] min-h-[560px] max-h-[840px] w-full overflow-hidden bg-black md:block">
         {heroBackdrop && (
           <img
             key={activeHero.id}
             src={heroBackdrop}
             alt={activeHero.title}
-            className="h-full w-full object-cover object-center opacity-85 transition-opacity duration-700"
+            className="h-full w-full object-cover object-center transition-opacity duration-700"
           />
         )}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#141414]/90 via-[#141414]/40 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#141414] via-transparent to-black/35" />
 
-        <div className="absolute inset-0 bg-gradient-to-r from-[var(--ds-canvas)] via-[var(--ds-canvas)]/65 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[var(--ds-canvas)] via-transparent to-black/50" />
-
-        {activeHero ? (
-          <div className="absolute inset-x-0 bottom-0 mx-auto max-w-[1600px] px-4 pb-12 sm:px-6 sm:pb-16 lg:px-10">
-            <div className="max-w-2xl space-y-4">
-              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
-                <span className="rounded-md bg-[#e50914] px-2 py-0.5 text-[11px] font-bold tracking-wider text-white uppercase">
-                  Trending
+        {activeHero && (
+          <div className="absolute inset-x-0 bottom-[18%] px-6 lg:px-[4%]">
+            <div className="max-w-[540px] space-y-4">
+              <div className="flex items-center gap-2 text-xs font-bold tracking-widest text-zinc-200 uppercase">
+                <span className="inline-flex h-5 w-5 items-center justify-center rounded-[2px] bg-[#e50914] text-[11px] font-black text-white">
+                  A
                 </span>
-                <span className="rounded-md bg-white/10 px-2 py-0.5 text-zinc-200 backdrop-blur">
-                  {getQualityLabel(activeHero.popularity, activeHero.releaseDate)}
-                </span>
-                {activeHero.year && (
-                  <span className="text-zinc-300">{activeHero.year}</span>
-                )}
-                {activeHero.rating > 0 && (
-                  <span className="inline-flex items-center gap-1 text-amber-400">
-                    <Icon name="star" filled size={14} />
-                    {formatRating(activeHero.rating)}
-                  </span>
-                )}
+                <span>{activeHero.mediaType === "tv" ? "Series" : "Film"}</span>
               </div>
 
-              <h1 className="font-heading text-3xl font-black tracking-tight text-white drop-shadow-md sm:text-5xl lg:text-6xl">
+              <h1 className="text-4xl font-extrabold tracking-tight text-white drop-shadow-lg lg:text-6xl">
                 {activeHero.title}
               </h1>
 
               {activeHero.overview && (
-                <p className="line-clamp-3 text-sm leading-relaxed text-zinc-300 sm:text-base">
+                <p className="line-clamp-3 text-sm leading-relaxed text-zinc-100 drop-shadow lg:text-base">
                   {activeHero.overview}
                 </p>
               )}
 
-              <div className="flex flex-wrap items-center gap-3 pt-2">
+              <div className="flex items-center gap-3 pt-1">
                 <Link
                   to="/watch/$mediaType/$id"
                   params={{
@@ -105,22 +95,72 @@ export function HomePage() {
                     id: String(activeHero.id),
                   }}
                   search={{}}
-                  className="inline-flex items-center gap-2 rounded-lg bg-white px-6 py-3 text-sm font-bold text-black shadow-lg transition hover:bg-zinc-200"
+                  className="inline-flex h-11 items-center gap-2 rounded-[4px] bg-white px-6 text-base font-bold text-black transition hover:bg-white/80"
                 >
-                  <Icon name="play_arrow" filled size={22} />
-                  Play Now
+                  <Icon name="play_arrow" filled size={26} />
+                  Play
                 </Link>
 
                 <Link
                   to="/movie/$movieId"
                   params={{ movieId: String(activeHero.id) }}
                   search={{ type: activeHero.mediaType }}
-                  className="inline-flex items-center gap-2 rounded-lg bg-white/15 px-5 py-3 text-sm font-semibold text-white backdrop-blur-md ring-1 ring-white/20 transition hover:bg-white/25"
+                  className="inline-flex h-11 items-center gap-2 rounded-[4px] bg-[#6d6d6e]/70 px-6 text-base font-bold text-white backdrop-blur-sm transition hover:bg-[#6d6d6e]/50"
                 >
-                  <Icon name="info" size={20} />
+                  <Icon name="info" size={22} />
                   More Info
                 </Link>
+              </div>
+            </div>
+          </div>
+        )}
+      </section>
 
+      {/* ── MOBILE HERO CARD (Netflix Mobile App Pattern) ── */}
+      <section className="px-4 pt-20 pb-6 md:hidden">
+        {activeHero ? (
+          <div className="relative mx-auto max-w-sm overflow-hidden rounded-xl border border-white/15 bg-[#181818] shadow-2xl">
+            <Link
+              to="/movie/$movieId"
+              params={{ movieId: String(activeHero.id) }}
+              search={{ type: activeHero.mediaType }}
+              className="block aspect-[3/4] w-full"
+            >
+              {heroPoster && (
+                <img
+                  src={heroPoster}
+                  alt={activeHero.title}
+                  className="h-full w-full object-cover"
+                />
+              )}
+            </Link>
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/95 via-black/25 to-transparent" />
+
+            <div className="absolute inset-x-0 bottom-0 p-4 text-center">
+              <h1 className="text-xl font-extrabold tracking-tight text-white">
+                {activeHero.title}
+              </h1>
+              <p className="mt-1 text-xs text-zinc-300">
+                {activeHero.mediaType === "tv" ? "Series" : "Movie"}
+                {activeHero.year ? ` · ${activeHero.year}` : ""}
+                {activeHero.rating > 0
+                  ? ` · ★ ${activeHero.rating.toFixed(1)}`
+                  : ""}
+              </p>
+
+              <div className="mt-3.5 grid grid-cols-2 gap-2.5">
+                <Link
+                  to="/watch/$mediaType/$id"
+                  params={{
+                    mediaType: activeHero.mediaType,
+                    id: String(activeHero.id),
+                  }}
+                  search={{}}
+                  className="inline-flex h-10 items-center justify-center gap-1.5 rounded-[4px] bg-white text-sm font-bold text-black"
+                >
+                  <Icon name="play_arrow" filled size={22} />
+                  Play
+                </Link>
                 <button
                   type="button"
                   onClick={() =>
@@ -131,8 +171,7 @@ export function HomePage() {
                       posterPath: activeHero.posterPath,
                     })
                   }
-                  aria-label="Toggle My List"
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white ring-1 ring-white/20 backdrop-blur-md transition hover:bg-white/20"
+                  className="inline-flex h-10 items-center justify-center gap-1.5 rounded-[4px] bg-[#2a2a2a]/90 text-sm font-semibold text-white"
                 >
                   <Icon
                     name={
@@ -140,185 +179,172 @@ export function HomePage() {
                         ? "check"
                         : "add"
                     }
-                    size={22}
+                    size={20}
                   />
+                  My List
                 </button>
               </div>
             </div>
-
-            {/* Slide Indicators */}
-            {heroItems.length > 1 && (
-              <div className="mt-6 flex items-center gap-1.5">
-                {heroItems.map((item, idx) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    aria-label={`Show slide ${idx + 1}`}
-                    onClick={() => setHeroIndex(idx)}
-                    className={cn(
-                      "h-1.5 rounded-full transition-all",
-                      idx === heroIndex
-                        ? "w-7 bg-[#e50914]"
-                        : "w-2 bg-white/30 hover:bg-white/60"
-                    )}
-                  />
-                ))}
-              </div>
-            )}
           </div>
         ) : (
-          <div className="absolute inset-0 animate-pulse bg-zinc-900" />
+          <div className="mx-auto aspect-[3/4] max-w-sm animate-pulse rounded-xl bg-[#232323]" />
         )}
       </section>
 
-      {/* ── Content Rows ── */}
-      <div className="-mt-6 relative z-10 space-y-10">
+      {/* ── CONTENT RAILS ── */}
+      <div className="relative z-20 space-y-8 md:-mt-24 md:space-y-10">
         {continueItems.length > 0 && (
-          <MediaCarousel
-            title="Continue Watching"
-            subtitle="Pick up right where you left off"
-            cardWidthClass="w-[240px] sm:w-[270px]"
-          >
+          <MediaCarousel title="Continue Watching">
             {continueItems.map(([key, rec]) => {
               const ratio =
                 rec.duration > 0 ? rec.currentTime / rec.duration : 0.1
-              const thumb = getTmdbImageUrl(
-                rec.backdropPath || rec.posterPath,
-                "w780"
-              )
+              const media = {
+                id: Number(rec.mediaId),
+                mediaType: rec.mediaType,
+                title: rec.title,
+                originalTitle: rec.title,
+                overview: "",
+                posterPath: rec.posterPath,
+                backdropPath: rec.backdropPath,
+                releaseDate: "",
+                year: "",
+                rating: 0,
+                popularity: 100,
+                genreIds: [],
+              }
               return (
-                <div
+                <MediaCard
                   key={key}
-                  className="group relative w-[240px] shrink-0 snap-start overflow-hidden rounded-xl bg-[var(--ds-surface-1)] ring-1 ring-white/[0.08] sm:w-[270px]"
-                >
-                  <Link
-                    to="/watch/$mediaType/$id"
-                    params={{ mediaType: rec.mediaType, id: rec.mediaId }}
-                    search={
-                      rec.mediaType === "tv"
-                        ? { s: rec.season, e: rec.episode }
-                        : {}
-                    }
-                    className="relative block aspect-video w-full overflow-hidden bg-[var(--ds-surface-2)]"
-                  >
-                    {thumb && (
-                      <img
-                        src={thumb}
-                        alt={rec.title}
-                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                      />
-                    )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent" />
-                    <div className="absolute inset-0 flex items-center justify-center opacity-0 transition group-hover:opacity-100">
-                      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-black shadow-xl">
-                        <Icon name="play_arrow" filled size={24} />
-                      </span>
-                    </div>
-                    <div className="absolute inset-x-0 bottom-0 h-1 bg-white/20">
-                      <div
-                        className="h-full bg-[#e50914]"
-                        style={{ width: `${Math.min(100, ratio * 100)}%` }}
-                      />
-                    </div>
-                  </Link>
-                  <div className="flex items-center justify-between gap-2 p-2.5">
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-white">
-                        {rec.title}
-                      </p>
-                      {rec.mediaType === "tv" && rec.season && rec.episode && (
-                        <p className="text-xs text-zinc-400">
-                          S{rec.season} · E{rec.episode}
-                        </p>
-                      )}
-                    </div>
-                    <button
-                      type="button"
-                      aria-label="Remove from continue watching"
-                      onClick={() => removeProgress(key)}
-                      className="rounded-full p-1 text-zinc-500 transition hover:bg-white/10 hover:text-white"
-                    >
-                      <Icon name="close" size={16} />
-                    </button>
-                  </div>
-                </div>
+                  media={media}
+                  variant="continue-watching"
+                  progressRatio={ratio}
+                  episodeLabel={
+                    rec.mediaType === "tv" && rec.season && rec.episode
+                      ? `S${rec.season}:E${rec.episode}`
+                      : undefined
+                  }
+                  onRemoveProgress={() => removeProgress(key)}
+                  className="w-[210px] sm:w-[240px] lg:w-[270px]"
+                />
               )
             })}
           </MediaCarousel>
         )}
 
         <MediaCarousel
-          title="Trending Movies"
+          title="Trending Now"
           isLoading={trendingMovies.isLoading}
         >
-          {(trendingMovies.data?.results ?? []).map((item) => (
-            <MediaCard
-              key={item.id}
-              media={normalizeMediaItem(item, "movie")}
-              className="w-[155px] shrink-0 snap-start sm:w-[178px] md:w-[195px]"
-            />
-          ))}
+          {(trendingMovies.data?.results ?? []).map((item) => {
+            const media = normalizeMediaItem(item, "movie")
+            return (
+              <div key={item.id} className="shrink-0">
+                <MediaCard
+                  media={media}
+                  variant="landscape"
+                  className="hidden w-[240px] md:block lg:w-[270px]"
+                />
+                <MediaCard
+                  media={media}
+                  variant="portrait"
+                  className="w-[114px] md:hidden"
+                />
+              </div>
+            )
+          })}
         </MediaCarousel>
 
         <MediaCarousel
-          title="Trending Series"
+          title="Popular Series"
           isLoading={trendingTv.isLoading}
         >
-          {(trendingTv.data?.results ?? []).map((item) => (
-            <MediaCard
-              key={item.id}
-              media={normalizeMediaItem(item, "tv")}
-              className="w-[155px] shrink-0 snap-start sm:w-[178px] md:w-[195px]"
-            />
-          ))}
+          {(trendingTv.data?.results ?? []).map((item) => {
+            const media = normalizeMediaItem(item, "tv")
+            return (
+              <div key={item.id} className="shrink-0">
+                <MediaCard
+                  media={media}
+                  variant="landscape"
+                  className="hidden w-[240px] md:block lg:w-[270px]"
+                />
+                <MediaCard
+                  media={media}
+                  variant="portrait"
+                  className="w-[114px] md:hidden"
+                />
+              </div>
+            )
+          })}
         </MediaCarousel>
 
         <MediaCarousel
           title="Popular on amov"
           isLoading={popularMovies.isLoading}
         >
-          {(popularMovies.data?.results ?? []).map((item) => (
-            <MediaCard
-              key={item.id}
-              media={normalizeMediaItem(item, "movie")}
-              className="w-[155px] shrink-0 snap-start sm:w-[178px] md:w-[195px]"
-            />
-          ))}
+          {(popularMovies.data?.results ?? []).map((item) => {
+            const media = normalizeMediaItem(item, "movie")
+            return (
+              <div key={item.id} className="shrink-0">
+                <MediaCard
+                  media={media}
+                  variant="landscape"
+                  className="hidden w-[240px] md:block lg:w-[270px]"
+                />
+                <MediaCard
+                  media={media}
+                  variant="portrait"
+                  className="w-[114px] md:hidden"
+                />
+              </div>
+            )
+          })}
         </MediaCarousel>
 
         <MediaCarousel
-          title="Top Rated"
+          title="Critically Acclaimed"
           isLoading={topRated.isLoading}
         >
-          {(topRated.data?.results ?? []).map((item) => (
-            <MediaCard
-              key={item.id}
-              media={normalizeMediaItem(item, "movie")}
-              className="w-[155px] shrink-0 snap-start sm:w-[178px] md:w-[195px]"
-            />
-          ))}
+          {(topRated.data?.results ?? []).map((item) => {
+            const media = normalizeMediaItem(item, "movie")
+            return (
+              <div key={item.id} className="shrink-0">
+                <MediaCard
+                  media={media}
+                  variant="landscape"
+                  className="hidden w-[240px] md:block lg:w-[270px]"
+                />
+                <MediaCard
+                  media={media}
+                  variant="portrait"
+                  className="w-[114px] md:hidden"
+                />
+              </div>
+            )
+          })}
         </MediaCarousel>
 
         <MediaCarousel
           title="Action & Adventure"
           isLoading={actionMovies.isLoading}
-          action={
-            <Link
-              to="/discover"
-              search={{ genres: [28] }}
-              className="text-xs font-semibold text-zinc-400 transition hover:text-white"
-            >
-              See All
-            </Link>
-          }
+          className={cn("pb-6")}
         >
-          {(actionMovies.data?.results ?? []).map((item) => (
-            <MediaCard
-              key={item.id}
-              media={normalizeMediaItem(item, "movie")}
-              className="w-[155px] shrink-0 snap-start sm:w-[178px] md:w-[195px]"
-            />
-          ))}
+          {(actionMovies.data?.results ?? []).map((item) => {
+            const media = normalizeMediaItem(item, "movie")
+            return (
+              <div key={item.id} className="shrink-0">
+                <MediaCard
+                  media={media}
+                  variant="landscape"
+                  className="hidden w-[240px] md:block lg:w-[270px]"
+                />
+                <MediaCard
+                  media={media}
+                  variant="portrait"
+                  className="w-[114px] md:hidden"
+                />
+              </div>
+            )
+          })}
         </MediaCarousel>
       </div>
     </div>

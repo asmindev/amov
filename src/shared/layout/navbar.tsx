@@ -1,109 +1,151 @@
-import { useEffect, useState } from "react"
-import { Link, useLocation } from "@tanstack/react-router"
+import { useEffect, useRef, useState } from "react"
+import { Link, useLocation, useNavigate } from "@tanstack/react-router"
 import { cn } from "@/core/utils"
 import { Icon } from "@/design-system/components/icon"
 import { useAuthStore } from "@/state/auth.store"
 
-interface TopNavbarProps {
-  onOpenSearch: () => void
-}
-
-const NAV_LINKS = [
-  { to: "/", label: "Home", icon: "home" },
-  { to: "/discover", label: "Discover", icon: "explore" },
-  { to: "/watchlist", label: "My List", icon: "bookmark" },
-] as const
-
-export function TopNavbar({ onOpenSearch }: TopNavbarProps) {
+export function TopNavbar() {
   const [scrolled, setScrolled] = useState(false)
+  const [searchExpanded, setSearchExpanded] = useState(false)
+  const [searchText, setSearchText] = useState("")
+  const inputRef = useRef<HTMLInputElement | null>(null)
   const location = useLocation()
+  const navigate = useNavigate()
+
   const user = useAuthStore((s) => s.user)
   const setAuthModalOpen = useAuthStore((s) => s.setAuthModalOpen)
   const signOut = useAuthStore((s) => s.signOut)
 
+  const isSearchOpen = searchExpanded || location.pathname === "/search"
+
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24)
+    const onScroll = () => setScrolled(window.scrollY > 16)
     onScroll()
     window.addEventListener("scroll", onScroll, { passive: true })
     return () => window.removeEventListener("scroll", onScroll)
   }, [])
 
+  const handleSearchChange = (value: string) => {
+    setSearchText(value)
+    void navigate({
+      to: "/search",
+      search: value.trim() ? { q: value } : {},
+      replace: location.pathname === "/search",
+    })
+  }
+
   return (
     <header
       className={cn(
-        "fixed inset-x-0 top-0 z-[var(--ds-z-nav)] transition-all duration-300",
-        scrolled
-          ? "border-b border-white/[0.08] bg-[var(--ds-surface-glass)] backdrop-blur-xl"
-          : "bg-gradient-to-b from-black/85 via-black/45 to-transparent"
+        "fixed inset-x-0 top-0 z-[var(--nf-z-nav)] transition-colors duration-300",
+        scrolled || location.pathname !== "/"
+          ? "bg-[#141414]"
+          : "bg-gradient-to-b from-black/80 via-black/40 to-transparent"
       )}
     >
-      <div className="mx-auto flex h-16 max-w-[1600px] items-center justify-between px-4 sm:px-6 lg:px-10">
-        <div className="flex items-center gap-8">
+      <div className="flex h-[68px] items-center justify-between px-4 sm:px-6 lg:px-[4%]">
+        {/* Left: Brand + Primary Links */}
+        <div className="flex items-center gap-7">
           <Link
             to="/"
-            className="flex items-center gap-2 font-heading text-xl font-extrabold tracking-tight text-white"
+            className="flex items-center gap-1.5 text-2xl font-black tracking-tighter text-[#e50914]"
           >
-            <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[#e50914] text-sm font-black text-white shadow-lg shadow-[#e50914]/30">
-              A
-            </span>
-            <span>amov</span>
+            AMOV
           </Link>
 
-          <nav className="hidden items-center gap-1 md:flex">
-            {NAV_LINKS.map((item) => {
-              const active =
-                item.to === "/"
-                  ? location.pathname === "/"
-                  : location.pathname.startsWith(item.to)
-              return (
-                <Link
-                  key={item.to}
-                  to={item.to}
-                  className={cn(
-                    "inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors",
-                    active
-                      ? "bg-white/10 text-white"
-                      : "text-zinc-400 hover:bg-white/[0.06] hover:text-white"
-                  )}
-                >
-                  <Icon name={item.icon} filled={active} size={18} />
-                  {item.label}
-                </Link>
-              )
-            })}
+          <nav className="hidden items-center gap-5 md:flex">
+            <Link
+              to="/"
+              className={cn(
+                "text-sm transition-colors",
+                location.pathname === "/"
+                  ? "font-semibold text-white"
+                  : "text-[#e5e5e5] hover:text-[#b3b3b3]"
+              )}
+            >
+              Home
+            </Link>
+            <Link
+              to="/search"
+              search={{ type: "tv" }}
+              className="text-sm text-[#e5e5e5] transition-colors hover:text-[#b3b3b3]"
+            >
+              TV Shows
+            </Link>
+            <Link
+              to="/search"
+              search={{ type: "movie" }}
+              className="text-sm text-[#e5e5e5] transition-colors hover:text-[#b3b3b3]"
+            >
+              Movies
+            </Link>
           </nav>
         </div>
 
-        <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={onOpenSearch}
-            className="inline-flex h-9 items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-3.5 text-sm text-zinc-300 transition hover:border-white/25 hover:bg-white/10 hover:text-white"
+        {/* Right: Inline Expandable Search + Profile */}
+        <div className="flex items-center gap-4">
+          <div
+            className={cn(
+              "hidden items-center transition-all duration-200 md:flex",
+              isSearchOpen
+                ? "w-64 border border-white/85 bg-black/85 px-2.5 py-1.5"
+                : "w-9 justify-center border border-transparent"
+            )}
           >
-            <Icon name="search" size={18} />
-            <span className="hidden sm:inline">Search</span>
-            <kbd className="hidden rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-400 lg:inline">
-              ⌘K
-            </kbd>
-          </button>
+            <button
+              type="button"
+              aria-label="Search"
+              onClick={() => {
+                setSearchExpanded(true)
+                setTimeout(() => inputRef.current?.focus(), 50)
+              }}
+              className="flex items-center justify-center text-white"
+            >
+              <Icon name="search" size={22} />
+            </button>
+            {isSearchOpen && (
+              <>
+                <input
+                  ref={inputRef}
+                  value={searchText}
+                  onChange={(e) => handleSearchChange(e.target.value)}
+                  onBlur={() => {
+                    if (!searchText && location.pathname !== "/search") {
+                      setSearchExpanded(false)
+                    }
+                  }}
+                  placeholder="Titles, people, genres"
+                  className="ml-2 w-full bg-transparent text-xs text-white placeholder-zinc-400 outline-none"
+                />
+                {searchText && (
+                  <button
+                    type="button"
+                    aria-label="Clear search"
+                    onClick={() => handleSearchChange("")}
+                    className="ml-1 text-zinc-400 hover:text-white"
+                  >
+                    <Icon name="close" size={16} />
+                  </button>
+                )}
+              </>
+            )}
+          </div>
 
           {user ? (
             <button
               type="button"
               onClick={() => void signOut()}
-              title={user.email ?? "Account"}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.06] px-3 text-xs font-medium text-zinc-200 transition hover:border-white/25 hover:bg-white/10"
+              title={user.email ?? "Sign out"}
+              className="flex h-8 w-8 items-center justify-center rounded-[4px] bg-[#e50914] text-xs font-bold text-white transition hover:opacity-90"
             >
-              <Icon name="account_circle" size={18} />
-              <span className="hidden sm:inline">Sign Out</span>
+              {(user.email?.[0] || "U").toUpperCase()}
             </button>
           ) : (
             <button
               type="button"
               onClick={() => setAuthModalOpen(true, "signin")}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#e50914] px-4 text-xs font-semibold text-white transition hover:bg-[#f6121d]"
+              className="rounded-[4px] bg-[#e50914] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#f6121d]"
             >
-              <Icon name="login" size={16} />
               Sign In
             </button>
           )}
