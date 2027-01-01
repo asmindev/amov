@@ -7,6 +7,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 
 export function AuthModal() {
   const {
@@ -82,37 +83,33 @@ export function AuthModal() {
         </DialogHeader>
 
         {/* Tab Switcher */}
-        <div className="mt-2 flex rounded-lg bg-neutral-900/80 p-1 ring-1 ring-white/10">
-          <button
+        <div className="mt-2 flex rounded-lg bg-secondary/80 p-1 ring-1 ring-border">
+          <Button
             type="button"
+            variant={authMode === "signin" ? "default" : "ghost"}
+            size="sm"
             onClick={() => {
               setErrorMessage(null)
               setSuccessMessage(null)
               setAuthMode("signin")
             }}
-            className={`flex-1 rounded-md py-1.5 text-xs font-semibold transition-all ${
-              authMode === "signin"
-                ? "bg-red-600 text-white shadow-md"
-                : "text-neutral-400 hover:text-white"
-            }`}
+            className="flex-1 rounded-md text-xs font-medium"
           >
             Sign In
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            variant={authMode === "signup" ? "default" : "ghost"}
+            size="sm"
             onClick={() => {
               setErrorMessage(null)
               setSuccessMessage(null)
               setAuthMode("signup")
             }}
-            className={`flex-1 rounded-md py-1.5 text-xs font-semibold transition-all ${
-              authMode === "signup"
-                ? "bg-red-600 text-white shadow-md"
-                : "text-neutral-400 hover:text-white"
-            }`}
+            className="flex-1 rounded-md text-xs font-medium"
           >
             Sign Up
-          </button>
+          </Button>
         </div>
 
         {/* Error / Success Banners */}
@@ -142,13 +139,13 @@ export function AuthModal() {
               <span className="material-symbols-outlined absolute top-1/2 left-3 -translate-y-1/2 !text-[16px] text-neutral-500">
                 mail
               </span>
-              <input
+              <Input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="name@example.com"
-                className="w-full rounded-lg border border-white/10 bg-neutral-900/90 py-2 pr-3 pl-9 text-base text-white placeholder-neutral-500 transition-colors focus:border-red-500 focus:outline-none"
+                className="h-10 rounded-lg border-border bg-secondary/90 pr-3 pl-9 text-base text-foreground placeholder:text-muted-foreground"
               />
             </div>
           </div>
@@ -161,14 +158,14 @@ export function AuthModal() {
               <span className="material-symbols-outlined absolute top-1/2 left-3 -translate-y-1/2 !text-[16px] text-neutral-500">
                 lock
               </span>
-              <input
+              <Input
                 type="password"
                 required
                 minLength={6}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full rounded-lg border border-white/10 bg-neutral-900/90 py-2 pr-3 pl-9 text-base text-white placeholder-neutral-500 transition-colors focus:border-red-500 focus:outline-none"
+                className="h-10 rounded-lg border-border bg-secondary/90 pr-3 pl-9 text-base text-foreground placeholder:text-muted-foreground"
               />
             </div>
           </div>

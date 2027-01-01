@@ -1,4 +1,6 @@
 import { useRef, type ReactNode } from "react"
+import { Button } from "@/components/ui/button"
+import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/core/utils"
 import { Icon } from "./icon"
 
@@ -43,24 +45,26 @@ export function MediaCarousel({
 
       <div className="relative">
         {/* Left full-height hover arrow */}
-        <button
+        <Button
           type="button"
+          variant="ghost"
           aria-label={`Scroll ${title} left`}
           onClick={() => scrollByAmount(-1)}
-          className="absolute inset-y-0 left-0 z-30 hidden w-12 items-center justify-center bg-black/55 text-white opacity-0 transition-opacity duration-200 group-hover/rail:opacity-100 hover:bg-black/75 md:flex"
+          className="absolute inset-y-0 left-0 z-30 hidden h-full w-12 rounded-none bg-black/55 text-foreground opacity-0 transition-opacity duration-200 group-hover/rail:opacity-100 hover:bg-black/75 hover:text-foreground md:flex dark:hover:bg-black/75"
         >
           <Icon name="chevron_left" size={32} />
-        </button>
+        </Button>
 
         {/* Right full-height hover arrow */}
-        <button
+        <Button
           type="button"
+          variant="ghost"
           aria-label={`Scroll ${title} right`}
           onClick={() => scrollByAmount(1)}
-          className="absolute inset-y-0 right-0 z-30 hidden w-12 items-center justify-center bg-black/55 text-white opacity-0 transition-opacity duration-200 group-hover/rail:opacity-100 hover:bg-black/75 md:flex"
+          className="absolute inset-y-0 right-0 z-30 hidden h-full w-12 rounded-none bg-black/55 text-foreground opacity-0 transition-opacity duration-200 group-hover/rail:opacity-100 hover:bg-black/75 hover:text-foreground md:flex dark:hover:bg-black/75"
         >
           <Icon name="chevron_right" size={32} />
-        </button>
+        </Button>
 
         <div
           ref={scrollerRef}
@@ -68,10 +72,10 @@ export function MediaCarousel({
         >
           {isLoading
             ? Array.from({ length: skeletonCount }).map((_, idx) => (
-                <div
+                <Skeleton
                   key={idx}
                   className={cn(
-                    "shrink-0 animate-pulse rounded-[4px] bg-[#232323]",
+                    "shrink-0 rounded-[4px] bg-secondary",
                     cardWidthClass,
                     skeletonAspect === "poster" ? "aspect-[2/3]" : "aspect-video"
                   )}

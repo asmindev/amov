@@ -1,4 +1,5 @@
 import { motion } from "motion/react"
+import { Button } from "@/components/ui/button"
 import { cn, formatRating } from "@/core/utils"
 import type { NormalizedMedia } from "@/domain/types/media.types"
 import { Icon } from "../icon"
@@ -63,78 +64,87 @@ export function MediaCardExpandedOverlay({
         ) : (
           <span />
         )}
-        <button
+        <Button
           type="button"
+          variant="outline"
+          size="icon"
           aria-label={`More info about ${media.title}`}
           onClick={(e) => {
             e.stopPropagation()
             onGoToDetail()
           }}
           className={cn(
-            "flex items-center justify-center rounded-full border border-white/50 bg-black/50 text-white transition hover:border-white hover:bg-black/80",
+            "rounded-full border-foreground/50 bg-background/50 text-foreground hover:border-foreground hover:bg-background/80 dark:border-foreground/50 dark:bg-background/50 dark:hover:bg-background/80",
             isTop10 ? "h-9 w-9" : "h-7 w-7"
           )}
         >
           <Icon name="keyboard_arrow_down" size={isTop10 ? 22 : 18} />
-        </button>
+        </Button>
       </div>
 
       <div>
         <div className={cn("flex items-center", isTop10 ? "mb-4 gap-2.5" : "mb-3 gap-2")}>
-          <button
+          <Button
             type="button"
+            size="icon"
             aria-label={`Play ${media.title}`}
             onClick={onGoToWatch}
             className={cn(
-              "flex items-center justify-center rounded-full bg-white text-black transition hover:bg-zinc-200",
+              "rounded-full bg-foreground text-background hover:bg-foreground/85",
               isTop10 ? "h-10 w-10" : "h-8 w-8"
             )}
           >
             <Icon name="play_arrow" filled size={isTop10 ? 22 : 18} />
-          </button>
+          </Button>
 
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="icon"
             aria-label={isSaved ? "Remove from My List" : "Add to My List"}
             onClick={onToggleWatchlist}
             className={cn(
-              "flex items-center justify-center rounded-full border border-zinc-400 bg-black/55 text-white transition hover:border-white",
+              "rounded-full border-muted-foreground bg-background/55 text-foreground hover:border-foreground dark:border-muted-foreground dark:bg-background/55",
               isTop10 ? "h-10 w-10" : "h-8 w-8"
             )}
           >
             <Icon name={isSaved ? "check" : "add"} size={isTop10 ? 20 : 17} />
-          </button>
+          </Button>
 
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="icon"
             aria-label="Like"
             onClick={onToggleLike}
             className={cn(
-              "flex items-center justify-center rounded-full border transition",
+              "rounded-full text-foreground",
               isTop10 ? "h-10 w-10" : "h-8 w-8",
               liked
-                ? "border-white bg-white/20 text-white"
-                : "border-zinc-400 bg-black/55 text-white hover:border-white"
+                ? "border-foreground bg-foreground/20 dark:border-foreground dark:bg-foreground/20"
+                : "border-muted-foreground bg-background/55 hover:border-foreground dark:border-muted-foreground dark:bg-background/55"
             )}
           >
             <Icon name="thumb_up" filled={liked} size={isTop10 ? 18 : 15} />
-          </button>
+          </Button>
 
           {onRemoveProgress && (
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="icon"
               aria-label="Remove from Continue Watching"
               onClick={(e) => {
                 e.stopPropagation()
                 onRemoveProgress()
               }}
               className={cn(
-                "flex items-center justify-center rounded-full border border-zinc-400 bg-black/55 text-white transition hover:border-white",
+                "rounded-full border-muted-foreground bg-background/55 text-foreground hover:border-foreground dark:border-muted-foreground dark:bg-background/55",
                 isTop10 ? "h-10 w-10" : "h-8 w-8"
               )}
             >
               <Icon name="close" size={isTop10 ? 18 : 16} />
-            </button>
+            </Button>
           )}
         </div>
 

@@ -1,4 +1,5 @@
 import { Component, Suspense, type ErrorInfo, type ReactNode } from "react"
+import { Button } from "@/components/ui/button"
 import { Icon } from "./icon"
 
 interface ErrorBoundaryProps {
@@ -39,14 +40,14 @@ export class ErrorBoundary extends Component<
           <p className="max-w-md text-sm text-zinc-400">
             {this.state.error?.message || "An unexpected error occurred."}
           </p>
-          <button
+          <Button
             type="button"
             onClick={() => this.setState({ hasError: false, error: null })}
-            className="mt-2 inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-black transition hover:bg-zinc-200"
+            className="mt-2 h-9 rounded-lg bg-foreground px-4 text-sm font-medium text-background hover:bg-foreground/90"
           >
             <Icon name="refresh" size={18} />
             Try Again
-          </button>
+          </Button>
         </div>
       )
     }
