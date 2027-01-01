@@ -156,6 +156,12 @@ export function useSourceLoader({
         fragLoadingRetryDelay: 500,
         manifestLoadingTimeOut: 10000,
         levelLoadingTimeOut: 10000,
+        // Tolerate brief 1-2s buffering spikes without immediately dropping quality.
+        abrEwmaFastVoD: 15,
+        abrEwmaSlowVoD: 30,
+        abrEwmaDefaultEstimate: 5_000_000,
+        maxStarvationDelay: 12,
+        maxLoadingDelay: 12,
         startPosition: savedTs > 30 ? savedTs : -1,
         xhrSetup: (xhr, url) => {
           // Playlist rewrite on the proxy already turned every segment into
@@ -163,7 +169,12 @@ export function useSourceLoader({
           if (url.includes("/proxy?url=")) {
             const proxyPath = url.slice(url.indexOf("/proxy?url="))
             xhr.open("GET", `${DECRYPTOR_URL}${proxyPath}`, true)
-            if (proxyPath.includes(".m3u8") || proxyPath.includes("playlist")) {
+            if (
+              proxyPath.includes(".m3u8") ||
+              /\/playlist\.[a-z0-9]+(?:[&#?]|$)/i.test(
+                decodeURIComponent(proxyPath)
+              )
+            ) {
               xhr.setRequestHeader("Cache-Control", "no-cache")
             }
             return
@@ -197,20 +208,19 @@ export function useSourceLoader({
 
       let networkErrorCount = 0
       const MAX_NETWORK_ERRORS = 2
+      let mediaErrorRecoveries = 0
+      let lastMediaRecoveryAt = 0
 
       hls.on(Hls.Events.ERROR, (_event, data) => {
         const statusCode = data.response?.code ?? 0
         const isTimeoutOrBadGateway =
           statusCode === 504 || statusCode === 502 || statusCode === 500
 
-        if (data.fatal || isTimeoutOrBadGateway) {
+        if (data.fatal) {
           switch (data.type) {
             case Hls.ErrorTypes.NETWORK_ERROR:
               networkErrorCount++
-              if (
-                networkErrorCount >= MAX_NETWORK_ERRORS ||
-                isTimeoutOrBadGateway
-              ) {
+              if (networkErrorCount >= MAX_NETWORK_ERRORS) {
                 dispatchRef.current({
                   type: "STREAM_ERROR",
                   error: {
@@ -228,18 +238,32 @@ export function useSourceLoader({
                 hls.startLoad()
               }
               break
-            case Hls.ErrorTypes.MEDIA_ERROR:
-              dispatchRef.current({
-                type: "STREAM_ERROR",
-                error: {
-                  type: "media",
-                  message: "Playback error",
-                  details:
-                    data.details ?? "The media format could not be decoded.",
-                },
-              })
-              hls.destroy()
+            case Hls.ErrorTypes.MEDIA_ERROR: {
+              const now = Date.now()
+              if (now - lastMediaRecoveryAt > 10_000) {
+                mediaErrorRecoveries = 0
+              }
+              if (mediaErrorRecoveries < 2) {
+                mediaErrorRecoveries++
+                lastMediaRecoveryAt = now
+                if (mediaErrorRecoveries === 2) {
+                  hls.swapAudioCodec()
+                }
+                hls.recoverMediaError()
+              } else {
+                dispatchRef.current({
+                  type: "STREAM_ERROR",
+                  error: {
+                    type: "media",
+                    message: "Playback error",
+                    details:
+                      data.details ?? "The media format could not be decoded.",
+                  },
+                })
+                hls.destroy()
+              }
               break
+            }
             default:
               dispatchRef.current({
                 type: "STREAM_ERROR",

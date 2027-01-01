@@ -272,6 +272,7 @@ export function PlayerShell({
   // ── Wire Hooks ─────────────────────────────────────────────────────────────
   useVideoBindings({
     videoRef,
+    hlsRef,
     actions,
     openMenuRef,
     onPlay: () => {

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import type { StreamSubtitle } from "@/api/decryptor.api"
 import type { PlaybackActions } from "../controller/use-player-controller"
 import { DECRYPTOR_URL } from "@/lib/config"
@@ -7,6 +7,7 @@ export interface ParsedCue {
   start: number
   end: number
   text: string
+  align?: number
 }
 
 interface UseSubtitleEngineOpts {
@@ -18,7 +19,9 @@ interface UseSubtitleEngineOpts {
 }
 
 const TIMESTAMP_RE = /(\d{1,2}:)?(\d{2}):(\d{2})[.,](\d{3})/
-const HTML_TAG_RE = /<[^>]+>/g
+const UNSUPPORTED_HTML_TAG_RE = /<(?!\/?(?:i|b|u|font)(?:\s|>))[^>]+>/gi
+const ASS_ALIGN_RE = /\{\\an([1-9])\}/
+const ASS_TAG_RE = /\{[^}]*\}/g
 const COMMA_DOT_RE = /(\d{2}:\d{2}:\d{2}),(\d{3})/g
 const COMMA_MMSS_RE = /(\d{2}:\d{2}),(\d{3})/g
 const TIMESTAMP_SHIFT_RE = /(\d{1,2}:)?(\d{2}):(\d{2})[.,](\d{3})/g
@@ -105,9 +108,15 @@ function parseCues(text: string): ParsedCue[] {
       i++
     }
 
-    const text = textLines.join("\n").replace(HTML_TAG_RE, "").trim()
+    const rawText = textLines.join("\n")
+    const alignMatch = rawText.match(ASS_ALIGN_RE)
+    const align = alignMatch ? parseInt(alignMatch[1], 10) : undefined
+    const text = rawText
+      .replace(ASS_TAG_RE, "")
+      .replace(UNSUPPORTED_HTML_TAG_RE, "")
+      .trim()
     if (text) {
-      cues.push({ start, end, text })
+      cues.push(align !== undefined ? { start, end, text, align } : { start, end, text })
     }
   }
 
@@ -167,7 +176,7 @@ export function useSubtitleEngine({
   actions,
 }: UseSubtitleEngineOpts) {
   const dispatchRef = useRef(actions.dispatch)
-  const [parsedCues, setParsedCues] = useState<ParsedCue[]>([])
+  const [rawSubText, setRawSubText] = useState<string | null>(null)
   const blobUrlRef = useRef<string | null>(null)
 
   // Sync the dispatch ref on every render (actions object identity is stable,
@@ -192,12 +201,14 @@ export function useSubtitleEngine({
     }
   }, [subtitles, selectedSub])
 
-  // Fetch, shift, blob-ify and parse the selected subtitle.
+  // Fetch the selected subtitle once per selectedSub (never re-fetch on subOffset changes).
   useEffect(() => {
+    const controller = new AbortController()
     let isCancelled = false
 
-    async function fetchAndParse() {
+    async function fetchSubtitle() {
       if (!selectedSub) {
+        setRawSubText(null)
         dispatchRef.current({ type: "SET_CUES", cues: [] })
         dispatchRef.current({ type: "SET_VTT", url: null })
         dispatchRef.current({ type: "SET_SUB_ERROR", error: false })
@@ -221,7 +232,7 @@ export function useSubtitleEngine({
           fetchUrl = `${DECRYPTOR_URL}/proxy?url=${encodeURIComponent(fetchUrl)}`
         }
 
-        const res = await fetch(fetchUrl)
+        const res = await fetch(fetchUrl, { signal: controller.signal })
         if (!res.ok) throw new Error("fetch sub error")
         let text = await res.text()
 
@@ -230,33 +241,14 @@ export function useSubtitleEngine({
           .replace(/\r\n/g, "\n")
           .replace(/\r/g, "\n")
 
-        const shiftedText = shiftTimestamps(text, subOffset)
-
-        let finalVttText = shiftedText.trim()
-        if (!finalVttText.startsWith("WEBVTT")) {
-          finalVttText = "WEBVTT\n\n" + finalVttText
-        }
-
-        // Generate Blob URL for native <track>
-        if (blobUrlRef.current) URL.revokeObjectURL(blobUrlRef.current)
-        const blob = new Blob([finalVttText], { type: "text/vtt" })
-        const url = URL.createObjectURL(blob)
-        blobUrlRef.current = url
-
-        if (isCancelled) {
-          URL.revokeObjectURL(url)
-          return
-        }
-
-        // Parse cues using robust line-based parser
-        const parsed = parseCues(finalVttText)
-
-        setParsedCues(parsed)
-        dispatchRef.current({ type: "SET_VTT", url })
-      } catch (err) {
-        console.error("Subtitle parse error", err)
         if (!isCancelled) {
-          setParsedCues([])
+          setRawSubText(text)
+        }
+      } catch (err) {
+        if ((err as Error)?.name === "AbortError") return
+        console.error("Subtitle fetch error", err)
+        if (!isCancelled) {
+          setRawSubText(null)
           dispatchRef.current({ type: "SET_SUB_ERROR", error: true })
           dispatchRef.current({ type: "SET_VTT", url: null })
           dispatchRef.current({ type: "SET_CUES", cues: [] })
@@ -264,20 +256,56 @@ export function useSubtitleEngine({
       }
     }
 
-    void fetchAndParse()
+    void fetchSubtitle()
 
     return () => {
       isCancelled = true
-      // Clear vttUrl state BEFORE revoking so the last render sees null, not a dead URL
+      controller.abort()
+      setRawSubText(null)
+    }
+  }, [selectedSub])
+
+  // Shift timestamps and parse cues in-memory when subOffset or rawSubText changes.
+  const { finalVttText, parsedCues } = useMemo(() => {
+    if (!rawSubText) {
+      return { finalVttText: null as string | null, parsedCues: [] as ParsedCue[] }
+    }
+    const shiftedText = shiftTimestamps(rawSubText, subOffset)
+    let vtt = shiftedText.trim()
+    if (!vtt.startsWith("WEBVTT")) {
+      vtt = "WEBVTT\n\n" + vtt
+    }
+    return { finalVttText: vtt, parsedCues: parseCues(vtt) }
+  }, [rawSubText, subOffset])
+
+  // Create/revoke the WebVTT Blob URL and notify the player store.
+  useEffect(() => {
+    if (!finalVttText) {
       dispatchRef.current({ type: "SET_VTT", url: null })
       dispatchRef.current({ type: "SET_CUES", cues: [] })
-      setParsedCues([])
+      if (blobUrlRef.current) {
+        URL.revokeObjectURL(blobUrlRef.current)
+        blobUrlRef.current = null
+      }
+      return
+    }
+
+    if (blobUrlRef.current) URL.revokeObjectURL(blobUrlRef.current)
+    const blob = new Blob([finalVttText], { type: "text/vtt" })
+    const url = URL.createObjectURL(blob)
+    blobUrlRef.current = url
+
+    dispatchRef.current({ type: "SET_VTT", url })
+
+    return () => {
+      dispatchRef.current({ type: "SET_VTT", url: null })
+      dispatchRef.current({ type: "SET_CUES", cues: [] })
       if (blobUrlRef.current) {
         URL.revokeObjectURL(blobUrlRef.current)
         blobUrlRef.current = null
       }
     }
-  }, [selectedSub, subOffset])
+  }, [finalVttText])
 
   // Dispatch the cues active at currentTime.
   useEffect(() => {

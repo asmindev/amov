@@ -10,6 +10,7 @@ const MEDIA_ERROR_MESSAGES: Record<number, string> = {
 
 interface UseVideoBindingsOpts {
   videoRef: RefObject<HTMLVideoElement | null>
+  hlsRef?: RefObject<unknown | null>
   actions: Pick<PlaybackActions, "dispatch" | "showUI">
   openMenuRef: RefObject<"settings" | "provider" | "episodes" | null>
   onPlay?: () => void
@@ -18,6 +19,7 @@ interface UseVideoBindingsOpts {
 
 export function useVideoBindings({
   videoRef,
+  hlsRef,
   actions,
   openMenuRef,
   onPlay,
@@ -26,6 +28,7 @@ export function useVideoBindings({
   const dispatchRef = useRef(actions.dispatch)
   const showUIRef = useRef(actions.showUI)
   const openMenuRefInner = useRef(openMenuRef)
+  const hlsRefInner = useRef(hlsRef)
   const onPlayRef = useRef(onPlay)
   const onPauseRef = useRef(onPause)
 
@@ -33,6 +36,7 @@ export function useVideoBindings({
     dispatchRef.current = actions.dispatch
     showUIRef.current = actions.showUI
     openMenuRefInner.current = openMenuRef
+    hlsRefInner.current = hlsRef
     onPlayRef.current = onPlay
     onPauseRef.current = onPause
   })
@@ -96,6 +100,9 @@ export function useVideoBindings({
       })
     }
     const handleError = () => {
+      if (hlsRefInner.current?.current) {
+        return
+      }
       const code = v.error?.code ?? 0
       console.warn(
         "[Video Event] Native video playback error:",
