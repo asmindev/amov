@@ -6,9 +6,47 @@ import { streamSubtitleSchema } from "@/domain/schemas/decryptor.schema"
 import type { StreamSubtitle } from "@/domain/types/player.types"
 import { z } from "zod"
 
-const subsourceResponseSchema = z.object({
-  subtitles: z.array(streamSubtitleSchema).default([]),
+const subsourceGroupSchema = z.object({
+  language: z.string().nullish(),
+  display: z.string().nullish(),
+  subtitles: z
+    .array(
+      z.object({
+        url: z.string().nullish(),
+        display: z.string().nullish(),
+        language: z.string().nullish(),
+        source: z.string().nullish(),
+        release: z.string().nullish(),
+        fileName: z.string().nullish(),
+      })
+    )
+    .default([]),
 })
+
+const subsourceResponseSchema = z.union([
+  z.array(subsourceGroupSchema).transform((groups) =>
+    groups.flatMap((group) =>
+      group.subtitles
+        .filter((s): s is typeof s & { url: string } => Boolean(s.url))
+        .map((s) => {
+          const langLabel = s.display || group.display || "Unknown"
+          const detailTag = s.release || s.fileName
+          return {
+            url: s.url,
+            lang: s.language || group.language || "",
+            language: langLabel,
+            source: s.source || "SubSource",
+            label: detailTag ? `${langLabel} · ${detailTag}` : langLabel,
+          }
+        })
+    )
+  ),
+  z
+    .object({
+      subtitles: z.array(streamSubtitleSchema).default([]),
+    })
+    .transform((r) => r.subtitles),
+])
 
 export const subtitleService = {
   async searchSubsource(
@@ -16,6 +54,7 @@ export const subtitleService = {
       imdbId?: string
       tmdbId?: string
       title?: string
+      year?: string
       season?: number
       episode?: number
     },
@@ -25,11 +64,11 @@ export const subtitleService = {
       `${API_CONFIG.decryptorBaseUrl}/subsource`,
       {
         params,
-        timeoutMs: 12_000,
+        timeoutMs: 35_000,
         signal,
       }
     )
-    return subsourceResponseSchema.parse(raw).subtitles
+    return subsourceResponseSchema.parse(raw)
   },
 
   resolveSubtitleUrl(rawUrl: string): string {

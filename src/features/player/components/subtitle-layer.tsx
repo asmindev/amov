@@ -9,6 +9,7 @@ interface SubtitleLayerProps {
   subSize: number
   subLineHeight: number
   subBg: string
+  subBold: boolean
 }
 
 const SAFE_COLOR_RE = /^(?:#[0-9a-fA-F]{3,8}|[a-zA-Z]{2,20})$/
@@ -107,6 +108,7 @@ export const SubtitleLayer = memo(function SubtitleLayer({
   subSize,
   subLineHeight,
   subBg,
+  subBold,
 }: SubtitleLayerProps) {
   if (cues.length === 0) return null
 
@@ -117,15 +119,15 @@ export const SubtitleLayer = memo(function SubtitleLayer({
   const renderCue = (cue: ParsedCue, i: number) => (
     <div
       key={i}
-      className={`rounded-md px-3.5 py-1 ${alignClass(cue.align)}`}
+      className={`rounded-[4px] px-4 py-1.5 ${alignClass(cue.align)}`}
       style={{
         fontFamily: subFont,
         fontSize: `${subSize}px`,
         lineHeight: subLineHeight,
         backgroundColor: subBg,
         color: "white",
-        fontWeight: 800,
-        textShadow: "0 1px 4px rgba(0,0,0,0.95), 0 0 2px #000",
+        fontWeight: subBold ? 900 : 700,
+        textShadow: "0 2px 6px rgba(0,0,0,0.95), 0 0 3px rgba(0,0,0,0.9)",
         whiteSpace: "pre-wrap",
       }}
     >

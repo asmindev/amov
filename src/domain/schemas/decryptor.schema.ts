@@ -33,5 +33,18 @@ export const decryptorSourcesResponseSchema = z.object({
 })
 
 export const decryptorProvidersResponseSchema = z.object({
-  providers: z.array(z.string()).default([]),
+  providers: z
+    .array(
+      z.union([
+        z.string(),
+        z.object({
+          name: z.string(),
+          endpoint: z.string().optional(),
+        }),
+      ])
+    )
+    .default([])
+    .transform((items) =>
+      items.map((item) => (typeof item === "string" ? item : item.name))
+    ),
 })

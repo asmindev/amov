@@ -7,6 +7,7 @@ export const STORAGE_KEYS = {
   subLineHeight: "amov_sub_lh",
   subOffset: "amov_sub_offset",
   subMargin: "amov_sub_margin",
+  subBold: "amov_sub_bold",
   preferredProvider: "amov_preferred_provider",
   watchProgressPrefix: "amov_progress_",
   trendingSearches: "amov_trending_searches",

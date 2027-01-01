@@ -13,6 +13,7 @@ interface PreferencesState {
   subLineHeight: number
   subOffset: number
   subMargin: number
+  subBold: boolean
 
   setLanguage: (lang: string) => void
   setPreferredProvider: (provider: string) => void
@@ -22,6 +23,7 @@ interface PreferencesState {
   setSubLineHeight: (lh: number) => void
   setSubOffset: (offset: number) => void
   setSubMargin: (margin: number) => void
+  setSubBold: (bold: boolean) => void
   resetSubtitleStyle: () => void
 }
 
@@ -58,6 +60,11 @@ export const usePreferencesStore = create<PreferencesState>((set) => ({
     STORAGE_KEYS.subMargin,
     PLAYER_CONFIG.subtitleDefaults.margin
   ),
+  subBold:
+    typedStorage.getString(
+      STORAGE_KEYS.subBold,
+      String(PLAYER_CONFIG.subtitleDefaults.bold)
+    ) !== "false",
 
   setLanguage: (language) => {
     typedStorage.setString(STORAGE_KEYS.appLanguage, language)
@@ -91,6 +98,10 @@ export const usePreferencesStore = create<PreferencesState>((set) => ({
     typedStorage.setString(STORAGE_KEYS.subMargin, String(subMargin))
     set({ subMargin })
   },
+  setSubBold: (subBold) => {
+    typedStorage.setString(STORAGE_KEYS.subBold, String(subBold))
+    set({ subBold })
+  },
   resetSubtitleStyle: () => {
     const d = PLAYER_CONFIG.subtitleDefaults
     typedStorage.setString(STORAGE_KEYS.subSize, String(d.size))
@@ -99,6 +110,7 @@ export const usePreferencesStore = create<PreferencesState>((set) => ({
     typedStorage.setString(STORAGE_KEYS.subLineHeight, String(d.lineHeight))
     typedStorage.setString(STORAGE_KEYS.subOffset, String(d.offset))
     typedStorage.setString(STORAGE_KEYS.subMargin, String(d.margin))
+    typedStorage.setString(STORAGE_KEYS.subBold, String(d.bold))
     set({
       subSize: d.size,
       subBg: d.bg,
@@ -106,6 +118,7 @@ export const usePreferencesStore = create<PreferencesState>((set) => ({
       subLineHeight: d.lineHeight,
       subOffset: d.offset,
       subMargin: d.margin,
+      subBold: d.bold,
     })
   },
 }))
