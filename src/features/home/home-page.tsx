@@ -114,6 +114,13 @@ export function HomePage() {
             </div>
           </div>
         )}
+
+        {/* Iconic Netflix Right-Edge Maturity Rating Pill */}
+        {activeHero && (
+          <div className="absolute right-0 bottom-[22%] border-l-3 border-white/80 bg-[#333333]/65 py-1.5 pr-8 pl-3 text-sm font-semibold text-white backdrop-blur-sm">
+            13+
+          </div>
+        )}
       </section>
 
       {/* ── MOBILE HERO CARD (Netflix Mobile App Pattern) ── */}
@@ -224,7 +231,6 @@ export function HomePage() {
                       : undefined
                   }
                   onRemoveProgress={() => removeProgress(key)}
-                  className="w-[210px] sm:w-[240px] lg:w-[270px]"
                 />
               )
             })}
@@ -232,21 +238,37 @@ export function HomePage() {
         )}
 
         <MediaCarousel
+          title="Top 10 Movies Today"
+          isLoading={popularMovies.isLoading}
+        >
+          {(popularMovies.data?.results ?? []).slice(0, 10).map((item, idx) => (
+            <MediaCard
+              key={item.id}
+              media={normalizeMediaItem(item, "movie")}
+              variant="top10"
+              rank={idx + 1}
+            />
+          ))}
+        </MediaCarousel>
+
+        <MediaCarousel
           title="Trending Now"
           isLoading={trendingMovies.isLoading}
         >
-          {(trendingMovies.data?.results ?? []).map((item) => {
+          {(trendingMovies.data?.results ?? []).map((item, idx) => {
             const media = normalizeMediaItem(item, "movie")
             return (
               <div key={item.id} className="shrink-0">
                 <MediaCard
                   media={media}
                   variant="landscape"
-                  className="hidden w-[240px] md:block lg:w-[270px]"
+                  recentlyAdded={idx < 3}
+                  className="hidden md:block"
                 />
                 <MediaCard
                   media={media}
                   variant="portrait"
+                  recentlyAdded={idx < 3}
                   className="w-[114px] md:hidden"
                 />
               </div>
@@ -265,7 +287,7 @@ export function HomePage() {
                 <MediaCard
                   media={media}
                   variant="landscape"
-                  className="hidden w-[240px] md:block lg:w-[270px]"
+                  className="hidden md:block"
                 />
                 <MediaCard
                   media={media}
@@ -288,7 +310,7 @@ export function HomePage() {
                 <MediaCard
                   media={media}
                   variant="landscape"
-                  className="hidden w-[240px] md:block lg:w-[270px]"
+                  className="hidden md:block"
                 />
                 <MediaCard
                   media={media}
@@ -311,7 +333,7 @@ export function HomePage() {
                 <MediaCard
                   media={media}
                   variant="landscape"
-                  className="hidden w-[240px] md:block lg:w-[270px]"
+                  className="hidden md:block"
                 />
                 <MediaCard
                   media={media}
@@ -335,7 +357,7 @@ export function HomePage() {
                 <MediaCard
                   media={media}
                   variant="landscape"
-                  className="hidden w-[240px] md:block lg:w-[270px]"
+                  className="hidden md:block"
                 />
                 <MediaCard
                   media={media}

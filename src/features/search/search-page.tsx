@@ -181,6 +181,7 @@ export function SearchPage({ initialQuery = "", initialType }: SearchPageProps) 
                 key={`${media.mediaType}-${media.id}`}
                 media={media}
                 variant="landscape"
+                inlineExpand={false}
               />
             ))}
           </div>
@@ -205,6 +206,7 @@ export function SearchPage({ initialQuery = "", initialType }: SearchPageProps) 
                 key={`${media.mediaType}-${media.id}`}
                 media={media}
                 variant="landscape"
+                inlineExpand={false}
               />
             ))}
           </div>

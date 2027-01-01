@@ -64,7 +64,7 @@ export function MediaCarousel({
 
         <div
           ref={scrollerRef}
-          className="no-scrollbar flex gap-1.5 overflow-x-auto overflow-y-visible px-4 py-2 sm:px-6 lg:px-[4%]"
+          className="no-scrollbar flex gap-2.5 overflow-x-auto overflow-y-visible px-4 py-2 sm:px-6 lg:px-[4%]"
         >
           {isLoading
             ? Array.from({ length: skeletonCount }).map((_, idx) => (
