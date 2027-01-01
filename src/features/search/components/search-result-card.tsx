@@ -19,6 +19,8 @@ export const SearchResultCard = memo(function SearchResultCard({
   variant = "desktop",
 }: SearchResultCardProps) {
   const {
+    cardRef,
+    logoUrl,
     expanded,
     liked,
     isSaved,
@@ -84,6 +86,7 @@ export const SearchResultCard = memo(function SearchResultCard({
 
   return (
     <div
+      ref={cardRef}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       className={cn(
@@ -134,9 +137,18 @@ export const SearchResultCard = memo(function SearchResultCard({
             <>
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
               <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-end justify-between gap-2">
-                <p className="truncate text-sm font-medium tracking-[0.01em] text-white drop-shadow">
-                  {media.title}
-                </p>
+                {logoUrl ? (
+                  <img
+                    src={logoUrl}
+                    alt={media.title}
+                    loading="lazy"
+                    className="max-h-12 w-auto max-w-[82%] object-contain drop-shadow-md sm:max-h-14"
+                  />
+                ) : (
+                  <p className="truncate text-sm font-medium tracking-[0.01em] text-white drop-shadow">
+                    {media.title}
+                  </p>
+                )}
                 {media.year && (
                   <span className="shrink-0 text-[11px] font-normal text-zinc-300/90">
                     {media.year}
@@ -223,8 +235,9 @@ export const SearchResultCard = memo(function SearchResultCard({
                 <span className="text-muted-foreground">{media.year}</span>
               )}
               {ratingNum > 0 && (
-                <span className="text-muted-foreground">
-                  ★ {formatRating(ratingNum)}
+                <span className="inline-flex items-center gap-0.5 text-muted-foreground">
+                  <span className="text-yellow-400">★</span>{" "}
+                  {formatRating(ratingNum)}
                 </span>
               )}
             </div>

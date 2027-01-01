@@ -7,6 +7,7 @@ import type { MediaType, NormalizedMedia } from "@/domain/types/media.types"
 
 interface HomeHeroProps {
   activeHero: NormalizedMedia | undefined
+  heroLogoUrl: string | null
   isSaved: boolean
   onToggleWatchlist: (entry: {
     id: string
@@ -18,6 +19,7 @@ interface HomeHeroProps {
 
 export function HomeHero({
   activeHero,
+  heroLogoUrl,
   isSaved,
   onToggleWatchlist,
 }: HomeHeroProps) {
@@ -53,9 +55,17 @@ export function HomeHero({
                 <span>{activeHero.mediaType === "tv" ? "Series" : "Film"}</span>
               </div>
 
-              <h1 className="text-4xl leading-[1.12] font-bold tracking-[0.005em] text-white drop-shadow-lg lg:text-6xl">
-                {activeHero.title}
-              </h1>
+              {heroLogoUrl ? (
+                <img
+                  src={heroLogoUrl}
+                  alt={activeHero.title}
+                  className="max-h-32 w-auto max-w-[400px] object-contain drop-shadow-lg lg:max-h-44 lg:max-w-[520px]"
+                />
+              ) : (
+                <h1 className="text-4xl leading-[1.12] font-bold tracking-[0.005em] text-white drop-shadow-lg lg:text-6xl">
+                  {activeHero.title}
+                </h1>
+              )}
 
               {activeHero.overview && (
                 <p className="line-clamp-3 text-sm leading-7 tracking-[0.01em] text-zinc-100/95 drop-shadow lg:text-base">
@@ -120,15 +130,27 @@ export function HomeHero({
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/95 via-black/25 to-transparent" />
 
             <div className="absolute inset-x-0 bottom-0 p-5 text-center">
-              <h1 className="text-xl leading-snug font-bold tracking-[0.01em] text-white">
-                {activeHero.title}
-              </h1>
+              {heroLogoUrl ? (
+                <img
+                  src={heroLogoUrl}
+                  alt={activeHero.title}
+                  className="mx-auto max-h-16 w-auto max-w-[260px] object-contain drop-shadow-lg"
+                />
+              ) : (
+                <h1 className="text-xl leading-snug font-bold tracking-[0.01em] text-white">
+                  {activeHero.title}
+                </h1>
+              )}
               <p className="mt-1.5 text-xs tracking-[0.02em] text-zinc-300">
                 {activeHero.mediaType === "tv" ? "Series" : "Movie"}
                 {activeHero.year ? ` · ${activeHero.year}` : ""}
-                {activeHero.rating > 0
-                  ? ` · ★ ${activeHero.rating.toFixed(1)}`
-                  : ""}
+                {activeHero.rating > 0 && (
+                  <>
+                    {" · "}
+                    <span className="text-yellow-400">★</span>{" "}
+                    {activeHero.rating.toFixed(1)}
+                  </>
+                )}
               </p>
 
               <div className="mt-3.5 grid grid-cols-2 gap-2.5">

@@ -2,6 +2,7 @@ import { cn } from "@/core/utils"
 import { getTmdbImageUrl } from "@/domain/helpers/tmdb-image"
 import type { MediaType } from "@/domain/types/media.types"
 import { PlayerControlsBar } from "./components/player-controls-bar"
+import { PlayerPauseOverlay } from "./components/player-pause-overlay"
 import { PlayerStatusOverlay } from "./components/player-status-overlay"
 import { PlayerTopBar } from "./components/player-top-bar"
 import { SubtitleLayer } from "./components/subtitle-layer"
@@ -21,6 +22,9 @@ export function PlayerPage({ mediaType, id, season, episode }: PlayerPageProps) 
     timelineRef,
     detail,
     title,
+    logoUrl,
+    year,
+    overview,
     providers,
     providerIdx,
     activeProvider,
@@ -150,6 +154,25 @@ export function PlayerPage({ mediaType, id, season, episode }: PlayerPageProps) 
         streamError={streamError}
         onRetry={retryStream}
         onBack={goBackToDetail}
+      />
+
+      <PlayerPauseOverlay
+        visible={Boolean(
+          !playing &&
+            !buffering &&
+            !sourcesLoading &&
+            !streamError &&
+            !openMenu &&
+            detail
+        )}
+        title={title}
+        logoUrl={logoUrl}
+        overview={overview}
+        year={year}
+        mediaType={mediaType}
+        season={season}
+        episode={episode}
+        episodeTitle={currentEpisodeTitle}
       />
 
       <PlayerTopBar

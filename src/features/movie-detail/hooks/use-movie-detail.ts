@@ -4,7 +4,10 @@ import {
   getMatchPercentage,
   getMaturityLabel,
 } from "@/domain/helpers/media-badges"
-import { getTmdbImageUrl } from "@/domain/helpers/tmdb-image"
+import {
+  getTmdbImageUrl,
+  pickTmdbLogoUrl,
+} from "@/domain/helpers/tmdb-image"
 import type { MediaType } from "@/domain/types/media.types"
 import { tmdbQueries } from "@/services/tmdb/tmdb.queries"
 import { useLibraryStore } from "@/state/library.store"
@@ -62,6 +65,7 @@ export function useMovieDetail(mediaId: string, mediaType: MediaType) {
     detail.poster_path || detail.backdrop_path,
     "w780"
   )
+  const logoUrl = pickTmdbLogoUrl(detail.images?.logos)
   const runtime = detail.runtime ?? detail.episode_run_time?.[0] ?? null
   const matchPct = getMatchPercentage(detail.vote_average)
   const maturity = getMaturityLabel(detail.adult)
@@ -100,6 +104,7 @@ export function useMovieDetail(mediaId: string, mediaType: MediaType) {
       releaseDate,
       backdropUrl,
       posterUrl,
+      logoUrl,
       runtime,
       matchPct,
       maturity,

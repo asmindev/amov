@@ -185,7 +185,10 @@ export function MediaCardExpandedOverlay({
           </span>
           {media.year && <span className="text-zinc-300">{media.year}</span>}
           {ratingNum > 0 && (
-            <span className="text-zinc-300">★ {formatRating(ratingNum)}</span>
+            <span className="inline-flex items-center gap-0.5 text-zinc-300">
+              <span className="text-yellow-400">★</span>{" "}
+              {formatRating(ratingNum)}
+            </span>
           )}
         </div>
 

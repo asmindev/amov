@@ -16,6 +16,8 @@ export const Top10MediaCard = memo(function Top10MediaCard({
   className,
 }: MediaCardProps) {
   const {
+    cardRef,
+    logoUrl,
     expanded,
     liked,
     isSaved,
@@ -35,6 +37,7 @@ export const Top10MediaCard = memo(function Top10MediaCard({
 
   return (
     <motion.div
+      ref={cardRef}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       onClick={goToDetail}
@@ -104,9 +107,18 @@ export const Top10MediaCard = memo(function Top10MediaCard({
               </span>
             )}
             <div className="pointer-events-none absolute right-4 bottom-5 left-16 sm:bottom-6">
-              <p className="truncate text-base leading-snug font-medium tracking-[0.01em] text-white drop-shadow sm:text-lg">
-                {media.title}
-              </p>
+              {logoUrl ? (
+                <img
+                  src={logoUrl}
+                  alt={media.title}
+                  loading="lazy"
+                  className="max-h-20 w-auto max-w-[92%] object-contain drop-shadow-md sm:max-h-24"
+                />
+              ) : (
+                <p className="truncate text-base leading-snug font-medium tracking-[0.01em] text-white drop-shadow sm:text-lg">
+                  {media.title}
+                </p>
+              )}
               {episodeLabel && (
                 <p className="mt-1 text-xs font-normal tracking-[0.015em] text-zinc-300 sm:text-sm">
                   {episodeLabel}

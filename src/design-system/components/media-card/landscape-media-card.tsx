@@ -17,6 +17,8 @@ export const LandscapeMediaCard = memo(function LandscapeMediaCard({
   className,
 }: MediaCardProps) {
   const {
+    cardRef,
+    logoUrl,
     expanded,
     liked,
     isSaved,
@@ -35,6 +37,7 @@ export const LandscapeMediaCard = memo(function LandscapeMediaCard({
 
   return (
     <motion.div
+      ref={cardRef}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       onClick={goToDetail}
@@ -77,9 +80,18 @@ export const LandscapeMediaCard = memo(function LandscapeMediaCard({
             </span>
           )}
           <div className="pointer-events-none absolute inset-x-3.5 bottom-4">
-            <p className="truncate text-sm leading-snug font-medium tracking-[0.01em] text-white drop-shadow sm:text-[15px]">
-              {media.title}
-            </p>
+            {logoUrl ? (
+              <img
+                src={logoUrl}
+                alt={media.title}
+                loading="lazy"
+                className="max-h-12 w-auto max-w-[82%] object-contain drop-shadow-md sm:max-h-14"
+              />
+            ) : (
+              <p className="truncate text-sm leading-snug font-medium tracking-[0.01em] text-white drop-shadow sm:text-[15px]">
+                {media.title}
+              </p>
+            )}
             {episodeLabel && (
               <p className="mt-0.5 text-xs font-normal tracking-[0.015em] text-zinc-300">
                 {episodeLabel}

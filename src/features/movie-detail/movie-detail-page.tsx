@@ -65,6 +65,7 @@ export function MovieDetailPage({ mediaId, mediaType }: MovieDetailPageProps) {
     releaseDate,
     backdropUrl,
     posterUrl,
+    logoUrl,
     runtime,
     matchPct,
     maturity,
@@ -84,6 +85,7 @@ export function MovieDetailPage({ mediaId, mediaType }: MovieDetailPageProps) {
         releaseDate={releaseDate}
         backdropUrl={backdropUrl}
         posterUrl={posterUrl}
+        logoUrl={logoUrl}
         runtime={runtime}
         seasonCount={seasons.length}
         selectedSeason={selectedSeason}

@@ -11,6 +11,7 @@ interface DetailHeroProps {
   releaseDate: string
   backdropUrl: string | null
   posterUrl: string | null
+  logoUrl: string | null
   runtime: number | null
   seasonCount: number
   selectedSeason: number
@@ -31,6 +32,7 @@ export function DetailHero({
   releaseDate,
   backdropUrl,
   posterUrl,
+  logoUrl,
   runtime,
   seasonCount,
   selectedSeason,
@@ -57,8 +59,8 @@ export function DetailHero({
         <div className="absolute inset-0 bg-gradient-to-r from-[#141414] via-[#141414]/65 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#141414] via-[#141414]/20 to-black/35" />
 
-        <div className="relative z-10 flex min-h-[72vh] flex-col justify-end px-6 pb-14 lg:min-h-[80vh] lg:px-[4%] lg:pb-16">
-          <div className="max-w-[660px] space-y-4">
+        <div className="relative z-10 mx-auto flex min-h-[72vh] w-full max-w-[1440px] flex-col justify-end px-4 pb-14 sm:px-6 lg:min-h-[80vh] lg:px-[4%] lg:pb-16">
+          <div className="space-y-4">
             <div className="flex items-center gap-2 text-xs font-medium tracking-[0.2em] text-zinc-200 uppercase">
               <span className="inline-flex h-5 w-5 items-center justify-center rounded-[2px] bg-[#e50914] text-[11px] font-black text-white">
                 A
@@ -66,9 +68,17 @@ export function DetailHero({
               <span>{mediaType === "tv" ? "Series" : "Film"}</span>
             </div>
 
-            <h1 className="text-4xl leading-[1.1] font-bold tracking-[0.005em] text-white drop-shadow-lg lg:text-6xl">
-              {title}
-            </h1>
+            {logoUrl ? (
+              <img
+                src={logoUrl}
+                alt={title}
+                className="max-h-32 w-auto max-w-[400px] object-contain drop-shadow-lg lg:max-h-44 lg:max-w-[520px]"
+              />
+            ) : (
+              <h1 className="text-4xl leading-[1.1] font-bold tracking-[0.005em] text-white drop-shadow-lg lg:text-6xl">
+                {title}
+              </h1>
+            )}
 
             <div className="flex flex-wrap items-center gap-2.5 text-sm font-medium tracking-[0.01em]">
               <span className="text-[#46d369]">{matchPct}% Match</span>
@@ -88,8 +98,9 @@ export function DetailHero({
                 )
               )}
               {detail.vote_average > 0 && (
-                <span className="text-zinc-200">
-                  ★ {formatRating(detail.vote_average)}
+                <span className="inline-flex items-center gap-1 text-zinc-200">
+                  <span className="text-yellow-400">★</span>{" "}
+                  {formatRating(detail.vote_average)}
                 </span>
               )}
             </div>
@@ -177,9 +188,17 @@ export function DetailHero({
               </span>
               <span>{mediaType === "tv" ? "Series" : "Film"}</span>
             </div>
-            <h1 className="text-2xl leading-tight font-bold tracking-[0.005em] text-white">
-              {title}
-            </h1>
+            {logoUrl ? (
+              <img
+                src={logoUrl}
+                alt={title}
+                className="max-h-20 w-auto max-w-[280px] object-contain drop-shadow-lg"
+              />
+            ) : (
+              <h1 className="text-2xl leading-tight font-bold tracking-[0.005em] text-white">
+                {title}
+              </h1>
+            )}
             <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
               <span className="text-[#46d369]">{matchPct}% Match</span>
               {releaseDate && (

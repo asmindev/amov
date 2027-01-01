@@ -93,6 +93,19 @@ export const tmdbMediaDetailSchema = tmdbMediaItemSchema.extend({
       results: z.array(tmdbVideoSchema).default([]),
     })
     .optional(),
+  images: z
+    .object({
+      logos: z
+        .array(
+          z.object({
+            file_path: z.string(),
+            iso_639_1: z.string().nullable().optional(),
+            vote_average: z.number().optional(),
+          })
+        )
+        .default([]),
+    })
+    .optional(),
   recommendations: tmdbPaginatedSchema.optional(),
   similar: tmdbPaginatedSchema.optional(),
   belongs_to_collection: z

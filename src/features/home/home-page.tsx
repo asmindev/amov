@@ -8,6 +8,7 @@ import { useHomePage } from "./hooks/use-home-page"
 export function HomePage() {
   const {
     activeHero,
+    heroLogoUrl,
     isHeroSaved,
     continueItems,
     top10Movies,
@@ -29,6 +30,7 @@ export function HomePage() {
     <div className="min-h-screen bg-background pb-20">
       <HomeHero
         activeHero={activeHero}
+        heroLogoUrl={heroLogoUrl}
         isSaved={isHeroSaved}
         onToggleWatchlist={toggleWatchlist}
       />

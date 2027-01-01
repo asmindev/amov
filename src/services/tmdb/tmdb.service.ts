@@ -17,6 +17,7 @@ import type {
   TmdbVideo,
 } from "@/domain/types/media.types"
 import { z } from "zod"
+import { pickTmdbLogoUrl } from "@/domain/helpers/tmdb-image"
 
 const genreListResponseSchema = z.object({
   genres: z.array(tmdbGenreSchema).default([]),
@@ -24,6 +25,18 @@ const genreListResponseSchema = z.object({
 
 const videosResponseSchema = z.object({
   results: z.array(tmdbVideoSchema).default([]),
+})
+
+const imagesResponseSchema = z.object({
+  logos: z
+    .array(
+      z.object({
+        file_path: z.string(),
+        iso_639_1: z.string().nullable().optional(),
+        vote_average: z.number().optional(),
+      })
+    )
+    .default([]),
 })
 
 export interface DiscoverParams {
@@ -151,7 +164,9 @@ export const tmdbService = {
     const raw = await tmdbGet<unknown>(
       path,
       {
-        append_to_response: "credits,videos,recommendations,similar,external_ids",
+        append_to_response:
+          "credits,videos,images,recommendations,similar,external_ids",
+        include_image_language: "en,id,null",
       },
       signal
     )
@@ -199,6 +214,24 @@ export const tmdbService = {
         : TMDB_ENDPOINTS.movies.videos(String(id))
     const raw = await tmdbGet<unknown>(path, { language: "en-US" }, signal)
     return videosResponseSchema.parse(raw).results
+  },
+
+  async getLogo(
+    mediaType: MediaType,
+    id: string | number,
+    signal?: AbortSignal
+  ): Promise<string | null> {
+    const path =
+      mediaType === "tv"
+        ? TMDB_ENDPOINTS.tv.images(String(id))
+        : TMDB_ENDPOINTS.movies.images(String(id))
+    const raw = await tmdbGet<unknown>(
+      path,
+      { include_image_language: "en,id,null" },
+      signal
+    )
+    const parsed = imagesResponseSchema.parse(raw)
+    return pickTmdbLogoUrl(parsed.logos)
   },
 
   async getGenres(

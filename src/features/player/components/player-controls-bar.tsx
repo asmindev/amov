@@ -215,21 +215,22 @@ export function PlayerControlsBar({
             <Icon name="forward_10" size={24} />
           </Button>
 
-          <div className="flex items-center gap-2">
+          <div className="group/vol flex items-center">
             <Button
               type="button"
               variant="ghost"
               size="icon"
               aria-label={muted ? "Unmute" : "Mute"}
+              title={muted ? "Unmute" : "Mute"}
               onClick={onToggleMute}
-              className="h-9 w-9 text-foreground/90 hover:bg-white/10 hover:text-foreground dark:hover:bg-white/10"
+              className="h-9 w-9 text-foreground/90 hover:scale-105 hover:bg-white/10 hover:text-foreground dark:hover:bg-white/10"
             >
               <Icon
                 name={muted || volume === 0 ? "volume_off" : "volume_up"}
                 size={22}
               />
             </Button>
-            <div className="hidden w-20 sm:block">
+            <div className="hidden w-0 overflow-hidden opacity-0 transition-all duration-200 group-hover/vol:ml-2 group-hover/vol:w-20 group-hover/vol:opacity-100 sm:block">
               <Slider
                 aria-label="Volume"
                 min={0}
@@ -249,17 +250,18 @@ export function PlayerControlsBar({
           </span>
         </div>
 
-        <div className="relative flex items-center gap-1 sm:gap-2.5">
+        <div className="relative flex items-center gap-1 sm:gap-2">
           {hasEpisodes && nextEpisodeNumber && currentSeason && (
             <Button
               type="button"
               variant="ghost"
-              size="sm"
+              size="icon"
+              aria-label="Next Episode"
+              title="Next Episode"
               onClick={() => onSelectEpisode(currentSeason, nextEpisodeNumber)}
-              className="hidden h-9 gap-1.5 rounded-[4px] px-2.5 text-xs font-medium text-foreground/90 hover:bg-white/10 hover:text-foreground md:inline-flex dark:hover:bg-white/10"
+              className="hidden h-9 w-9 text-foreground/90 hover:scale-105 hover:bg-white/10 hover:text-foreground md:inline-flex dark:hover:bg-white/10"
             >
-              <Icon name="skip_next" size={20} />
-              <span>Next Ep</span>
+              <Icon name="skip_next" size={24} />
             </Button>
           )}
 
@@ -267,34 +269,36 @@ export function PlayerControlsBar({
             <Button
               type="button"
               variant="ghost"
-              size="sm"
+              size="icon"
+              aria-label="Episodes"
+              title="Episodes"
               onClick={() => toggleMenu("episodes")}
               className={cn(
-                "h-9 gap-1.5 rounded-[4px] px-2.5 text-xs font-medium hover:bg-white/10 dark:hover:bg-white/10",
+                "h-9 w-9 hover:scale-105 hover:bg-white/10 dark:hover:bg-white/10",
                 openMenu === "episodes"
                   ? "bg-white/15 text-foreground"
                   : "text-foreground/90 hover:text-foreground"
               )}
             >
-              <Icon name="video_library" size={20} />
-              <span className="hidden sm:inline">Episodes</span>
+              <Icon name="video_library" size={22} />
             </Button>
           )}
 
           <Button
             type="button"
             variant="ghost"
-            size="sm"
+            size="icon"
+            aria-label="Audio & Subtitles"
+            title="Audio & Subtitles"
             onClick={() => toggleMenu("audioSub")}
             className={cn(
-              "h-9 gap-1.5 rounded-[4px] px-2.5 text-xs font-medium hover:bg-white/10 dark:hover:bg-white/10",
+              "h-9 w-9 hover:scale-105 hover:bg-white/10 dark:hover:bg-white/10",
               openMenu === "audioSub"
                 ? "bg-white/15 text-foreground"
                 : "text-foreground/90 hover:text-foreground"
             )}
           >
-            <Icon name="subtitles" size={20} />
-            <span className="hidden lg:inline">Audio &amp; Subtitles</span>
+            <Icon name="subtitles" size={22} />
           </Button>
 
           <Button

@@ -16,6 +16,8 @@ export const tmdbKeys = {
     [...tmdbKeys.all, "discover", params] as const,
   detail: (type: MediaType, id: string | number) =>
     [...tmdbKeys.all, "detail", type, String(id)] as const,
+  logo: (type: MediaType, id: string | number) =>
+    [...tmdbKeys.all, "logo", type, String(id)] as const,
   season: (tvId: string | number, season: number) =>
     [...tmdbKeys.all, "season", String(tvId), season] as const,
   videos: (type: MediaType, id: string | number) =>
@@ -81,6 +83,13 @@ export const tmdbQueries = {
       queryKey: tmdbKeys.season(tvId, seasonNumber),
       queryFn: ({ signal }) => tmdbService.getSeason(tvId, seasonNumber, signal),
       staleTime: 1000 * 60 * 15,
+    }),
+
+  logo: (type: MediaType, id: string | number) =>
+    queryOptions({
+      queryKey: tmdbKeys.logo(type, id),
+      queryFn: ({ signal }) => tmdbService.getLogo(type, id, signal),
+      staleTime: 1000 * 60 * 60,
     }),
 
   genres: (type: MediaType = "movie") =>

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react"
+import { useQuery } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { TMDB_GENRE_NAMES } from "@/core/constants/media.constants"
 import {
@@ -7,18 +8,42 @@ import {
 } from "@/domain/helpers/media-badges"
 import { getTmdbImageUrl } from "@/domain/helpers/tmdb-image"
 import type { NormalizedMedia } from "@/domain/types/media.types"
+import { tmdbQueries } from "@/services/tmdb/tmdb.queries"
 import { useLibraryStore } from "@/state/library.store"
 
 export function useMediaCard(media: NormalizedMedia, interactive = true) {
   const navigate = useNavigate()
   const [expanded, setExpanded] = useState(false)
   const [liked, setLiked] = useState(false)
+  const [isVisible, setIsVisible] = useState(false)
+  const cardRef = useRef<HTMLDivElement | null>(null)
   const hoverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const isSaved = useLibraryStore((s) =>
     s.isInWatchlist(media.mediaType, media.id)
   )
   const toggleWatchlist = useLibraryStore((s) => s.toggleWatchlist)
+
+  useEffect(() => {
+    const el = cardRef.current
+    if (!interactive || !el) return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          setIsVisible(true)
+          observer.disconnect()
+        }
+      },
+      { rootMargin: "120px" }
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [interactive])
+
+  const logoQuery = useQuery({
+    ...tmdbQueries.logo(media.mediaType, media.id),
+    enabled: interactive && isVisible,
+  })
 
   useEffect(() => {
     return () => {
@@ -94,6 +119,8 @@ export function useMediaCard(media: NormalizedMedia, interactive = true) {
   }
 
   return {
+    cardRef,
+    logoUrl: logoQuery.data ?? null,
     expanded,
     liked,
     isSaved,

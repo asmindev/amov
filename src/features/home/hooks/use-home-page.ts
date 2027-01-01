@@ -36,12 +36,21 @@ export function useHomePage() {
 
   const activeHero = heroItems[heroIndex % Math.max(1, heroItems.length)]
 
+  const heroLogoQuery = useQuery({
+    ...tmdbQueries.logo(
+      activeHero?.mediaType ?? "movie",
+      activeHero?.id ?? 0
+    ),
+    enabled: Boolean(activeHero),
+  })
+
   const continueItems = Object.entries(continueWatchingMap)
     .sort((a, b) => b[1].updatedAt - a[1].updatedAt)
     .slice(0, 12)
 
   return {
     activeHero,
+    heroLogoUrl: heroLogoQuery.data ?? null,
     isHeroSaved: activeHero
       ? isInWatchlist(activeHero.mediaType, activeHero.id)
       : false,

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { PLAYER_CONFIG } from "@/core/config/player.config"
+import { pickTmdbLogoUrl } from "@/domain/helpers/tmdb-image"
 import type { MediaType } from "@/domain/types/media.types"
 import type { AudioTrackItem, PlayerError } from "@/domain/types/player.types"
 import { decryptorQueries } from "@/services/decryptor/decryptor.queries"
@@ -408,6 +409,9 @@ export function usePlayerController({
     timelineRef,
     detail,
     title,
+    logoUrl: pickTmdbLogoUrl(detail?.images?.logos),
+    year,
+    overview: currentEpisodeObj?.overview || detail?.overview || "",
     providers,
     providerIdx,
     activeProvider,
