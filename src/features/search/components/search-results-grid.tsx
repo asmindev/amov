@@ -2,9 +2,9 @@ import { Link } from "@tanstack/react-router"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Icon } from "@/design-system/components/icon"
-import { MediaCard } from "@/design-system/components/media-card"
 import { getTmdbImageUrl } from "@/domain/helpers/tmdb-image"
 import type { NormalizedMedia } from "@/domain/types/media.types"
+import { SearchResultCard } from "./search-result-card"
 
 interface SearchResultsGridProps {
   items: NormalizedMedia[]
@@ -113,14 +113,14 @@ export function SearchResultsGrid({
           })}
         </div>
 
-        {/* Desktop: 16:9 Landscape Grid */}
+        {/* Desktop: 16:9 Netflix Pop-Out Grid */}
         <div className="hidden grid-cols-2 gap-4 md:grid md:grid-cols-3 lg:grid-cols-4 lg:gap-5">
-          {items.map((media) => (
-            <MediaCard
+          {items.map((media, idx) => (
+            <SearchResultCard
               key={`${media.mediaType}-${media.id}`}
               media={media}
-              variant="landscape"
-              inlineExpand={false}
+              index={idx}
+              variant="desktop"
             />
           ))}
         </div>
@@ -132,23 +132,24 @@ export function SearchResultsGrid({
     <>
       {/* Mobile: 3-column Poster Grid */}
       <div className="grid grid-cols-3 gap-2.5 md:hidden">
-        {items.map((media) => (
-          <MediaCard
+        {items.map((media, idx) => (
+          <SearchResultCard
             key={`${media.mediaType}-${media.id}`}
             media={media}
-            variant="portrait"
+            index={idx}
+            variant="mobile"
           />
         ))}
       </div>
 
-      {/* Desktop: 16:9 Landscape Grid */}
+      {/* Desktop: 16:9 Netflix Pop-Out Grid */}
       <div className="hidden grid-cols-2 gap-4 md:grid md:grid-cols-3 lg:grid-cols-4 lg:gap-5">
-        {items.map((media) => (
-          <MediaCard
+        {items.map((media, idx) => (
+          <SearchResultCard
             key={`${media.mediaType}-${media.id}`}
             media={media}
-            variant="landscape"
-            inlineExpand={false}
+            index={idx}
+            variant="desktop"
           />
         ))}
       </div>
