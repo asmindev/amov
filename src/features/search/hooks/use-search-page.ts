@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { normalizeMediaItem, type MediaType } from "@/domain/types/media.types"
 import { tmdbQueries } from "@/services/tmdb/tmdb.queries"
+import { usePreferencesStore } from "@/state/preferences.store"
 
 export interface SearchPageParams {
   initialQuery?: string
@@ -33,6 +34,7 @@ export function useSearchPage({
   initialProvider,
   initialSort = "popularity.desc",
 }: SearchPageParams) {
+  usePreferencesStore((s) => s.language)
   const navigate = useNavigate()
   const [debouncedQuery, setDebouncedQuery] = useState(initialQuery.trim())
   const typeFilter: "all" | MediaType = initialType ?? "all"

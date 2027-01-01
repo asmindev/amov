@@ -4,8 +4,10 @@ import { APP_CONFIG } from "@/core/config/app.config"
 import { normalizeMediaItem } from "@/domain/types/media.types"
 import { tmdbQueries } from "@/services/tmdb/tmdb.queries"
 import { useLibraryStore } from "@/state/library.store"
+import { usePreferencesStore } from "@/state/preferences.store"
 
 export function useHomePage() {
+  usePreferencesStore((s) => s.language)
   const [heroIndex, setHeroIndex] = useState(0)
 
   const trendingAll = useQuery(tmdbQueries.trending("all", 1))

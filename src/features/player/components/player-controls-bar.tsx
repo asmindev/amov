@@ -263,22 +263,20 @@ export function PlayerControlsBar({
                 size={26}
               />
             </Button>
-            {/* Vertical Netflix Volume Popover on Hover */}
-            <div className="pointer-events-none absolute bottom-12 left-1/2 hidden -translate-x-1/2 flex-col items-center rounded-[6px] border border-border bg-popover/95 px-2.5 py-3 opacity-0 shadow-2xl backdrop-blur-xl transition-opacity duration-150 group-hover/vol:pointer-events-auto group-hover/vol:opacity-100 sm:flex">
-              <div className="flex h-24 items-center">
-                <Slider
-                  orientation="vertical"
-                  aria-label="Volume"
-                  min={0}
-                  max={1}
-                  step={0.05}
-                  value={[muted ? 0 : volume]}
-                  onValueChange={(val) => {
-                    const next = Array.isArray(val) ? val[0] : val
-                    if (typeof next === "number") onChangeVolume(next)
-                  }}
-                />
-              </div>
+            {/* Horizontal Volume Slider (X-axis) */}
+            <div className="hidden w-0 items-center overflow-hidden opacity-0 transition-all duration-200 group-focus-within/vol:w-24 group-focus-within/vol:px-2 group-focus-within/vol:opacity-100 group-hover/vol:w-24 group-hover/vol:px-2 group-hover/vol:opacity-100 sm:flex">
+              <Slider
+                orientation="horizontal"
+                aria-label="Volume"
+                min={0}
+                max={1}
+                step={0.05}
+                value={[muted ? 0 : volume]}
+                onValueChange={(val) => {
+                  const next = Array.isArray(val) ? val[0] : val
+                  if (typeof next === "number") onChangeVolume(next)
+                }}
+              />
             </div>
           </div>
         </div>

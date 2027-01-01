@@ -11,6 +11,7 @@ import {
 import type { MediaType } from "@/domain/types/media.types"
 import { tmdbQueries } from "@/services/tmdb/tmdb.queries"
 import { useLibraryStore } from "@/state/library.store"
+import { usePreferencesStore } from "@/state/preferences.store"
 
 function formatCompactMoney(amount?: number): string | null {
   if (!amount || amount <= 0) return null
@@ -42,6 +43,7 @@ function formatFullDate(dateStr: string): string {
 }
 
 export function useMovieDetail(mediaId: string, mediaType: MediaType) {
+  usePreferencesStore((s) => s.language)
   const { data: detail, isLoading } = useQuery(
     tmdbQueries.detail(mediaType, mediaId)
   )

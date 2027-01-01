@@ -1,30 +1,56 @@
 import { queryOptions } from "@tanstack/react-query"
+import { APP_CONFIG } from "@/core/config/app.config"
+import { STORAGE_KEYS } from "@/core/constants/storage-keys"
+import { typedStorage } from "@/core/storage/typed-storage"
 import type { MediaType } from "@/domain/types/media.types"
+import { toTmdbLang } from "@/i18n"
 import { tmdbService, type DiscoverParams } from "./tmdb.service"
+
+function getActiveTmdbLang(): "en-US" | "id-ID" {
+  return toTmdbLang(
+    typedStorage.getString(STORAGE_KEYS.appLanguage, APP_CONFIG.defaultLanguage)
+  )
+}
 
 export const tmdbKeys = {
   all: ["tmdb"] as const,
   trending: (type: "all" | "movie" | "tv", page: number) =>
-    [...tmdbKeys.all, "trending", type, page] as const,
-  popular: (page: number) => [...tmdbKeys.all, "popular", page] as const,
-  topRated: (page: number) => [...tmdbKeys.all, "topRated", page] as const,
+    [...tmdbKeys.all, getActiveTmdbLang(), "trending", type, page] as const,
+  popular: (page: number) =>
+    [...tmdbKeys.all, getActiveTmdbLang(), "popular", page] as const,
+  topRated: (page: number) =>
+    [...tmdbKeys.all, getActiveTmdbLang(), "topRated", page] as const,
   netflix: (type: MediaType, page: number) =>
-    [...tmdbKeys.all, "netflix", type, page] as const,
+    [...tmdbKeys.all, getActiveTmdbLang(), "netflix", type, page] as const,
   genreFeed: (type: MediaType, genreId: number, page: number) =>
-    [...tmdbKeys.all, "genreFeed", type, genreId, page] as const,
+    [
+      ...tmdbKeys.all,
+      getActiveTmdbLang(),
+      "genreFeed",
+      type,
+      genreId,
+      page,
+    ] as const,
   discover: (params: DiscoverParams) =>
-    [...tmdbKeys.all, "discover", params] as const,
+    [...tmdbKeys.all, getActiveTmdbLang(), "discover", params] as const,
   detail: (type: MediaType, id: string | number) =>
-    [...tmdbKeys.all, "detail", type, String(id)] as const,
+    [...tmdbKeys.all, getActiveTmdbLang(), "detail", type, String(id)] as const,
   logo: (type: MediaType, id: string | number) =>
-    [...tmdbKeys.all, "logo", type, String(id)] as const,
+    [...tmdbKeys.all, getActiveTmdbLang(), "logo", type, String(id)] as const,
   season: (tvId: string | number, season: number) =>
-    [...tmdbKeys.all, "season", String(tvId), season] as const,
+    [
+      ...tmdbKeys.all,
+      getActiveTmdbLang(),
+      "season",
+      String(tvId),
+      season,
+    ] as const,
   videos: (type: MediaType, id: string | number) =>
-    [...tmdbKeys.all, "videos", type, String(id)] as const,
-  genres: (type: MediaType) => [...tmdbKeys.all, "genres", type] as const,
+    [...tmdbKeys.all, getActiveTmdbLang(), "videos", type, String(id)] as const,
+  genres: (type: MediaType) =>
+    [...tmdbKeys.all, getActiveTmdbLang(), "genres", type] as const,
   search: (query: string, page: number) =>
-    [...tmdbKeys.all, "search", query, page] as const,
+    [...tmdbKeys.all, getActiveTmdbLang(), "search", query, page] as const,
 }
 
 export const tmdbQueries = {

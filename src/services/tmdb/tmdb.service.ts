@@ -20,6 +20,7 @@ import type {
   TmdbVideo,
 } from "@/domain/types/media.types"
 import { z } from "zod"
+import { isLatinScript } from "@/domain/helpers/title-latin"
 import { pickTmdbLogoUrl } from "@/domain/helpers/tmdb-image"
 
 const genreListResponseSchema = z.object({
@@ -52,6 +53,52 @@ export interface DiscoverParams {
   sortBy?: string
 }
 
+async function fetchPaginatedWithLatinFallback(
+  path: string,
+  params?: Record<string, string | number | boolean | undefined>,
+  signal?: AbortSignal
+): Promise<TmdbPaginated> {
+  const raw = await tmdbGet<unknown>(path, params, signal)
+  const parsed = tmdbPaginatedSchema.parse(raw)
+  const lang = toTmdbLang(
+    typedStorage.getString(STORAGE_KEYS.appLanguage, APP_CONFIG.defaultLanguage)
+  )
+  const hasNonLatinTitle = parsed.results.some((item) => {
+    const t = item.title || item.name
+    return Boolean(t) && !isLatinScript(t)
+  })
+  if (lang !== "id-ID" || !hasNonLatinTitle) {
+    return parsed
+  }
+
+  try {
+    const enRaw = await tmdbGet<unknown>(
+      path,
+      { ...params, language: "en-US" },
+      signal
+    )
+    const enParsed = tmdbPaginatedSchema.parse(enRaw)
+    const enById = new Map(enParsed.results.map((item) => [item.id, item]))
+    return {
+      ...parsed,
+      results: parsed.results.map((item) => {
+        const enItem = enById.get(item.id)
+        if (!enItem) return item
+        const currentTitle = item.title || item.name
+        const needsLatinTitle = Boolean(currentTitle) && !isLatinScript(currentTitle)
+        return {
+          ...item,
+          ...(needsLatinTitle && enItem.title ? { title: enItem.title } : {}),
+          ...(needsLatinTitle && enItem.name ? { name: enItem.name } : {}),
+          overview: item.overview || enItem.overview || "",
+        }
+      }),
+    }
+  } catch {
+    return parsed
+  }
+}
+
 export const tmdbService = {
   async getTrending(
     mediaType: "all" | "movie" | "tv" = "all",
@@ -64,18 +111,23 @@ export const tmdbService = {
         : mediaType === "tv"
           ? TMDB_ENDPOINTS.tv.trending
           : TMDB_ENDPOINTS.movies.trendingAll
-    const raw = await tmdbGet<unknown>(path, { page }, signal)
-    return tmdbPaginatedSchema.parse(raw)
+    return fetchPaginatedWithLatinFallback(path, { page }, signal)
   },
 
   async getPopularMovies(page = 1, signal?: AbortSignal): Promise<TmdbPaginated> {
-    const raw = await tmdbGet<unknown>(TMDB_ENDPOINTS.movies.popular, { page }, signal)
-    return tmdbPaginatedSchema.parse(raw)
+    return fetchPaginatedWithLatinFallback(
+      TMDB_ENDPOINTS.movies.popular,
+      { page },
+      signal
+    )
   },
 
   async getTopRatedMovies(page = 1, signal?: AbortSignal): Promise<TmdbPaginated> {
-    const raw = await tmdbGet<unknown>(TMDB_ENDPOINTS.movies.topRated, { page }, signal)
-    return tmdbPaginatedSchema.parse(raw)
+    return fetchPaginatedWithLatinFallback(
+      TMDB_ENDPOINTS.movies.topRated,
+      { page },
+      signal
+    )
   },
 
   async getNetflixCatalog(
@@ -87,7 +139,7 @@ export const tmdbService = {
       mediaType === "tv"
         ? TMDB_ENDPOINTS.tv.discover
         : TMDB_ENDPOINTS.movies.discover
-    const raw = await tmdbGet<unknown>(
+    return fetchPaginatedWithLatinFallback(
       path,
       {
         page,
@@ -97,7 +149,6 @@ export const tmdbService = {
       },
       signal
     )
-    return tmdbPaginatedSchema.parse(raw)
   },
 
   async getByGenre(
@@ -110,7 +161,7 @@ export const tmdbService = {
       mediaType === "tv"
         ? TMDB_ENDPOINTS.tv.discover
         : TMDB_ENDPOINTS.movies.discover
-    const raw = await tmdbGet<unknown>(
+    return fetchPaginatedWithLatinFallback(
       path,
       {
         page,
@@ -119,7 +170,6 @@ export const tmdbService = {
       },
       signal
     )
-    return tmdbPaginatedSchema.parse(raw)
   },
 
   async discover(
@@ -151,8 +201,7 @@ export const tmdbService = {
       query.watch_region = APP_CONFIG.watchRegion
     }
 
-    const raw = await tmdbGet<unknown>(path, query, signal)
-    return tmdbPaginatedSchema.parse(raw)
+    return fetchPaginatedWithLatinFallback(path, query, signal)
   },
 
   async getDetail(
@@ -174,15 +223,18 @@ export const tmdbService = {
       signal
     )
     const parsed = tmdbMediaDetailSchema.parse(raw)
-    if (!parsed.overview) {
-      const enOverview = parsed.translations?.translations?.find(
-        (t) => t.iso_639_1 === "en"
-      )?.data?.overview
-      if (enOverview) {
-        return { ...parsed, overview: enOverview }
-      }
+    const enData = parsed.translations?.translations?.find(
+      (t) => t.iso_639_1 === "en"
+    )?.data
+    const currentTitle = parsed.title || parsed.name
+    const needsLatinTitle = Boolean(currentTitle) && !isLatinScript(currentTitle)
+
+    return {
+      ...parsed,
+      ...(needsLatinTitle && enData?.title ? { title: enData.title } : {}),
+      ...(needsLatinTitle && enData?.name ? { name: enData.name } : {}),
+      overview: parsed.overview || enData?.overview || "",
     }
-    return parsed
   },
 
   async getEnglishTitle(
@@ -289,11 +341,10 @@ export const tmdbService = {
     page = 1,
     signal?: AbortSignal
   ): Promise<TmdbPaginated> {
-    const raw = await tmdbGet<unknown>(
+    return fetchPaginatedWithLatinFallback(
       TMDB_ENDPOINTS.search.multi,
       { query, page, include_adult: false },
       signal
     )
-    return tmdbPaginatedSchema.parse(raw)
   },
 }
