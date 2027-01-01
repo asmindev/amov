@@ -8,7 +8,9 @@ import { DetailCastSection } from "./components/detail-cast-section"
 import { DetailEpisodesSection } from "./components/detail-episodes-section"
 import { DetailHero } from "./components/detail-hero"
 import { DetailMoreLikeThis } from "./components/detail-more-like-this"
+import { DetailReviewsSection } from "./components/detail-reviews-section"
 import { DetailTrailerDialog } from "./components/detail-trailer-dialog"
+import { DetailTrailersSection } from "./components/detail-trailers-section"
 import { useMovieDetail } from "./hooks/use-movie-detail"
 
 interface MovieDetailPageProps {
@@ -25,8 +27,8 @@ export function MovieDetailPage({ mediaId, mediaType }: MovieDetailPageProps) {
     setSelectedSeason,
     liked,
     toggleLike,
-    trailerOpen,
-    setTrailerOpen,
+    activeVideoKey,
+    setActiveVideoKey,
     mobileTab,
     setMobileTab,
     episodes,
@@ -70,8 +72,25 @@ export function MovieDetailPage({ mediaId, mediaType }: MovieDetailPageProps) {
     matchPct,
     maturity,
     cast,
+    directors,
+    writers,
+    studios,
+    languages,
+    countryLabel,
+    statusLabel,
+    formattedReleaseDate,
+    voteCountLabel,
+    originalTitle,
+    imdbUrl,
+    homepageUrl,
+    collectionName,
+    budgetLabel,
+    revenueLabel,
     genres,
-    trailer,
+    keywords,
+    reviews,
+    videos,
+    primaryTrailer,
     recs,
     hasTvEpisodes,
   } = meta
@@ -91,7 +110,7 @@ export function MovieDetailPage({ mediaId, mediaType }: MovieDetailPageProps) {
         selectedSeason={selectedSeason}
         matchPct={matchPct}
         maturity={maturity}
-        hasTrailer={Boolean(trailer)}
+        hasTrailer={Boolean(primaryTrailer)}
         isSaved={isSaved}
         liked={liked}
         onToggleWatchlist={() =>
@@ -103,7 +122,9 @@ export function MovieDetailPage({ mediaId, mediaType }: MovieDetailPageProps) {
           })
         }
         onToggleLike={toggleLike}
-        onOpenTrailer={() => setTrailerOpen(true)}
+        onOpenTrailer={() => {
+          if (primaryTrailer) setActiveVideoKey(primaryTrailer.key)
+        }}
       />
 
       <div className="mx-auto max-w-[1440px] space-y-12 px-4 pt-2 sm:px-6 lg:px-[4%]">
@@ -120,9 +141,25 @@ export function MovieDetailPage({ mediaId, mediaType }: MovieDetailPageProps) {
                 {detail.overview}
               </p>
             )}
+            {collectionName && (
+              <p className="pt-1 text-xs tracking-[0.02em] text-muted-foreground">
+                Part of{" "}
+                <span className="font-medium text-zinc-200">
+                  {collectionName}
+                </span>
+              </p>
+            )}
           </div>
 
-          <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+          <div className="space-y-2.5 text-sm leading-relaxed text-muted-foreground">
+            {directors.length > 0 && (
+              <p>
+                <span className="text-zinc-500">
+                  {mediaType === "tv" ? "Creators: " : "Director: "}
+                </span>
+                <span className="text-zinc-200">{directors.join(", ")}</span>
+              </p>
+            )}
             {cast.length > 0 && (
               <p>
                 <span className="text-zinc-500">Cast: </span>
@@ -139,6 +176,31 @@ export function MovieDetailPage({ mediaId, mediaType }: MovieDetailPageProps) {
                 <span className="text-zinc-500">Genres: </span>
                 <span className="text-zinc-200">
                   {genres.map((g) => g.name).join(", ")}
+                </span>
+              </p>
+            )}
+            {studios.length > 0 && (
+              <p>
+                <span className="text-zinc-500">
+                  {mediaType === "tv" ? "Network: " : "Studios: "}
+                </span>
+                <span className="text-zinc-200">{studios.join(", ")}</span>
+              </p>
+            )}
+            {keywords.length > 0 && (
+              <p>
+                <span className="text-zinc-500">
+                  {mediaType === "tv" ? "This show is: " : "This movie is: "}
+                </span>
+                <span className="text-zinc-200">{keywords.join(", ")}</span>
+              </p>
+            )}
+            {statusLabel && (
+              <p>
+                <span className="text-zinc-500">Status: </span>
+                <span className="text-zinc-200">
+                  {statusLabel}
+                  {voteCountLabel ? ` · ${voteCountLabel} votes` : ""}
                 </span>
               </p>
             )}
@@ -191,6 +253,11 @@ export function MovieDetailPage({ mediaId, mediaType }: MovieDetailPageProps) {
 
         <DetailCastSection cast={cast} />
 
+        <DetailTrailersSection
+          videos={videos}
+          onSelectVideo={(key) => setActiveVideoKey(key)}
+        />
+
         <DetailMoreLikeThis
           items={recs}
           mediaType={mediaType}
@@ -199,19 +266,36 @@ export function MovieDetailPage({ mediaId, mediaType }: MovieDetailPageProps) {
           onToggleWatchlist={toggleWatchlist}
         />
 
+        <DetailReviewsSection reviews={reviews} />
+
         <DetailAboutSection
           title={title}
+          mediaType={mediaType}
+          directors={directors}
+          writers={writers}
           cast={cast}
           genres={genres}
+          studios={studios}
+          languages={languages}
+          countryLabel={countryLabel}
+          statusLabel={statusLabel}
+          formattedReleaseDate={formattedReleaseDate}
+          originalTitle={originalTitle}
+          imdbUrl={imdbUrl}
+          homepageUrl={homepageUrl}
+          budgetLabel={budgetLabel}
+          revenueLabel={revenueLabel}
           maturity={maturity}
         />
       </div>
 
-      {trailer && (
+      {activeVideoKey && (
         <DetailTrailerDialog
-          open={trailerOpen}
-          onOpenChange={setTrailerOpen}
-          trailerKey={trailer.key}
+          open={Boolean(activeVideoKey)}
+          onOpenChange={(open) => {
+            if (!open) setActiveVideoKey(null)
+          }}
+          trailerKey={activeVideoKey}
           title={title}
         />
       )}

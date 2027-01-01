@@ -165,7 +165,7 @@ export const tmdbService = {
       path,
       {
         append_to_response:
-          "credits,videos,images,recommendations,similar,external_ids",
+          "credits,videos,images,keywords,reviews,recommendations,similar,external_ids",
         include_image_language: "en,id,null",
       },
       signal

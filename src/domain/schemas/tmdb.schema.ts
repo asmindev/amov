@@ -78,14 +78,73 @@ export const tmdbMediaDetailSchema = tmdbMediaItemSchema.extend({
   number_of_episodes: z.number().optional(),
   seasons: z.array(tmdbSeasonSummarySchema).optional(),
   imdb_id: z.string().nullable().optional(),
+  homepage: z.string().nullable().optional(),
+  original_title: z.string().nullable().optional(),
+  original_name: z.string().nullable().optional(),
+  vote_count: z.number().optional(),
   external_ids: z
     .object({
       imdb_id: z.string().nullable().optional(),
     })
     .optional(),
+  keywords: z
+    .object({
+      keywords: z.array(z.object({ id: z.number(), name: z.string() })).optional(),
+      results: z.array(z.object({ id: z.number(), name: z.string() })).optional(),
+    })
+    .optional(),
+  reviews: z
+    .object({
+      results: z
+        .array(
+          z.object({
+            id: z.string(),
+            author: z.string(),
+            content: z.string(),
+            created_at: z.string().optional(),
+            author_details: z
+              .object({
+                rating: z.number().nullable().optional(),
+              })
+              .optional(),
+          })
+        )
+        .default([]),
+    })
+    .optional(),
+  status: z.string().nullish(),
+  original_language: z.string().nullish(),
+  origin_country: z.array(z.string()).optional(),
+  spoken_languages: z
+    .array(
+      z.object({
+        english_name: z.string().optional(),
+        name: z.string().optional(),
+      })
+    )
+    .optional(),
+  production_companies: z
+    .array(z.object({ id: z.number(), name: z.string() }))
+    .optional(),
+  networks: z.array(z.object({ id: z.number(), name: z.string() })).optional(),
+  created_by: z
+    .array(z.object({ id: z.number(), name: z.string() }))
+    .optional(),
+  budget: z.number().optional(),
+  revenue: z.number().optional(),
   credits: z
     .object({
       cast: z.array(tmdbCastMemberSchema).default([]),
+      crew: z
+        .array(
+          z.object({
+            id: z.number(),
+            name: z.string(),
+            job: z.string().optional(),
+            department: z.string().optional(),
+          })
+        )
+        .default([]),
     })
     .optional(),
   videos: z
