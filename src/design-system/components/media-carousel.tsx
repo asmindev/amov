@@ -37,7 +37,7 @@ export function MediaCarousel({
         className
       )}
     >
-      <h2 className="mb-2.5 px-4 text-base font-semibold tracking-tight text-[#e5e5e5] sm:px-6 md:text-xl lg:px-[4%]">
+      <h2 className="mb-3.5 px-4 text-base leading-snug font-medium tracking-[0.015em] text-[#f0f0f0] sm:px-6 md:text-[22px] lg:px-[4%]">
         {title}
       </h2>
 

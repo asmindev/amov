@@ -69,20 +69,20 @@ export function HomePage() {
 
         {activeHero && (
           <div className="absolute inset-x-0 bottom-[18%] px-6 lg:px-[4%]">
-            <div className="max-w-[540px] space-y-4">
-              <div className="flex items-center gap-2 text-xs font-bold tracking-widest text-zinc-200 uppercase">
+            <div className="max-w-[560px] space-y-5">
+              <div className="flex items-center gap-2 text-xs font-medium tracking-[0.18em] text-zinc-200 uppercase">
                 <span className="inline-flex h-5 w-5 items-center justify-center rounded-[2px] bg-[#e50914] text-[11px] font-black text-white">
                   A
                 </span>
                 <span>{activeHero.mediaType === "tv" ? "Series" : "Film"}</span>
               </div>
 
-              <h1 className="text-4xl font-extrabold tracking-tight text-white drop-shadow-lg lg:text-6xl">
+              <h1 className="text-4xl leading-[1.12] font-bold tracking-[0.005em] text-white drop-shadow-lg lg:text-6xl">
                 {activeHero.title}
               </h1>
 
               {activeHero.overview && (
-                <p className="line-clamp-3 text-sm leading-relaxed text-zinc-100 drop-shadow lg:text-base">
+                <p className="line-clamp-3 text-sm leading-7 tracking-[0.01em] text-zinc-100/95 drop-shadow lg:text-base">
                   {activeHero.overview}
                 </p>
               )}
@@ -143,11 +143,11 @@ export function HomePage() {
             </Link>
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/95 via-black/25 to-transparent" />
 
-            <div className="absolute inset-x-0 bottom-0 p-4 text-center">
-              <h1 className="text-xl font-extrabold tracking-tight text-white">
+            <div className="absolute inset-x-0 bottom-0 p-5 text-center">
+              <h1 className="text-xl leading-snug font-bold tracking-[0.01em] text-white">
                 {activeHero.title}
               </h1>
-              <p className="mt-1 text-xs text-zinc-300">
+              <p className="mt-1.5 text-xs tracking-[0.02em] text-zinc-300">
                 {activeHero.mediaType === "tv" ? "Series" : "Movie"}
                 {activeHero.year ? ` · ${activeHero.year}` : ""}
                 {activeHero.rating > 0
@@ -199,7 +199,7 @@ export function HomePage() {
       </section>
 
       {/* ── CONTENT RAILS ── */}
-      <div className="relative z-20 space-y-8 md:-mt-24 md:space-y-10">
+      <div className="relative z-20 space-y-9 md:-mt-24 md:space-y-12">
         {continueItems.length > 0 && (
           <MediaCarousel title="Continue Watching">
             {continueItems.map(([key, rec]) => {

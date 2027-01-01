@@ -182,7 +182,9 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-sans;
+    letter-spacing: 0.015em;
+    line-height: 1.5;
   }
   button:not(:disabled), [role="button"]:not(:disabled) {
     cursor: pointer;
