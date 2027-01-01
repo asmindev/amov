@@ -20,6 +20,7 @@ interface DetailEpisodesSectionProps {
   episodes: TmdbEpisode[]
   isLoading: boolean
   visibleOnMobile: boolean
+  fallbackImageUrl?: string | null
 }
 
 export function DetailEpisodesSection({
@@ -30,6 +31,7 @@ export function DetailEpisodesSection({
   episodes,
   isLoading,
   visibleOnMobile,
+  fallbackImageUrl,
 }: DetailEpisodesSectionProps) {
   return (
     <section className={cn(!visibleOnMobile && "hidden md:block")}>
@@ -65,7 +67,7 @@ export function DetailEpisodesSection({
       ) : (
         <div className="divide-y divide-white/10">
           {episodes.map((ep) => {
-            const still = getTmdbImageUrl(ep.still_path, "w300")
+            const still = getTmdbImageUrl(ep.still_path, "w300") ?? fallbackImageUrl
             return (
               <Link
                 key={ep.id}
@@ -79,13 +81,20 @@ export function DetailEpisodesSection({
                 </span>
 
                 <div className="relative aspect-video w-32 shrink-0 overflow-hidden rounded-[4px] bg-[#232323] sm:w-40">
-                  {still && (
+                  {still ? (
                     <img
                       src={still}
                       alt={ep.name}
                       loading="lazy"
-                      className="h-full w-full object-cover"
+                      className={cn(
+                        "h-full w-full object-cover",
+                        !ep.still_path && "opacity-75"
+                      )}
                     />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center text-zinc-500">
+                      <Icon name="movie" size={24} />
+                    </div>
                   )}
                   <div className="absolute inset-0 flex items-center justify-center bg-black/45 opacity-0 transition group-hover:opacity-100">
                     <Icon
@@ -107,11 +116,15 @@ export function DetailEpisodesSection({
                       </span>
                     )}
                   </div>
-                  {ep.overview && (
+                  {ep.overview ? (
                     <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-zinc-400 sm:text-sm">
                       {ep.overview}
                     </p>
-                  )}
+                  ) : ep.air_date ? (
+                    <p className="mt-1.5 text-xs text-zinc-500 sm:text-sm">
+                      Air date: {ep.air_date}
+                    </p>
+                  ) : null}
                 </div>
               </Link>
             )

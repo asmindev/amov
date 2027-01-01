@@ -250,6 +250,7 @@ export function MovieDetailPage({ mediaId, mediaType }: MovieDetailPageProps) {
             episodes={episodes}
             isLoading={isEpisodesLoading}
             visibleOnMobile={mobileTab === "episodes"}
+            fallbackImageUrl={backdropUrl || posterUrl}
           />
         )}
 
