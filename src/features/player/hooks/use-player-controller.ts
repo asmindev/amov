@@ -425,6 +425,7 @@ export function usePlayerController({
       to: "/movie/$movieId",
       params: { movieId: id },
       search: { type: mediaType },
+      replace: true,
     })
   }
 
@@ -438,6 +439,7 @@ export function usePlayerController({
       to: "/watch/$mediaType/$id",
       params: { mediaType: "tv", id },
       search: { s: nextSeason, e: nextEpisode },
+      replace: true,
     })
   }
 

@@ -39,15 +39,31 @@ const BG_OPTIONS = [
   { label: "Dark", value: "rgba(0, 0, 0, 0.78)" },
 ] as const
 
+function getSubtitleGroupName(sub: StreamSubtitle): string {
+  const raw = (sub.language || sub.lang || "Other").trim()
+  const withoutProvider = raw.replace(/^[A-Za-z0-9_.-]+\s+-\s+/, "").trim()
+  const baseLang = withoutProvider
+    .replace(/\s+(?:SDH|Forced|Dub|CC|HI)$/i, "")
+    .trim()
+  return baseLang || withoutProvider || raw
+}
+
 function formatSubtitleItemTitle(sub: StreamSubtitle, groupName: string): string {
   const raw = (sub.label || sub.language || sub.lang || "").trim()
   if (!raw) return "Default"
 
+  const providerMatch = raw.match(/^([A-Za-z0-9_.-]+)\s+-\s+(.+)$/)
+  const providerPrefix = providerMatch ? providerMatch[1] : ""
+  const body = providerMatch ? providerMatch[2].trim() : raw
+
   const escapedGroup = groupName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-  const stripped = raw
-    .replace(new RegExp(`^${escapedGroup}\\s*[-–—·•:|/]\\s*`, "i"), "")
+  const stripped = body
+    .replace(new RegExp(`^${escapedGroup}\\s*[-–—·•:|/]?\\s*`, "i"), "")
     .trim()
 
+  if (providerPrefix) {
+    return stripped ? `${providerPrefix} · ${stripped}` : providerPrefix
+  }
   return stripped || raw
 }
 
@@ -89,7 +105,7 @@ export function PlayerAudioSubOverlay({
 
     const groups = new Map<string, StreamSubtitle[]>()
     for (const sub of filtered) {
-      const groupName = (sub.language || sub.lang || "Other").trim()
+      const groupName = getSubtitleGroupName(sub)
       const list = groups.get(groupName) ?? []
       list.push(sub)
       groups.set(groupName, list)
