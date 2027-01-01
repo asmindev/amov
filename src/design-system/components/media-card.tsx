@@ -51,9 +51,17 @@ export const MediaCard = memo(function MediaCard({
   const isPortrait = variant === "portrait"
   const isTop10 = variant === "top10"
 
+  const portraitImageUrl = getTmdbImageUrl(
+    media.posterPath || media.backdropPath,
+    "w500"
+  )
+  const landscapeImageUrl = getTmdbImageUrl(
+    media.backdropPath || media.posterPath,
+    "w780"
+  )
   const baseImageUrl = isPortrait
     ? getTmdbImageUrl(media.posterPath || media.backdropPath, "w342")
-    : getTmdbImageUrl(media.backdropPath || media.posterPath, "w780")
+    : landscapeImageUrl
 
   const ratingNum = media.rating ?? 0
   const matchPct =
@@ -218,6 +226,17 @@ export const MediaCard = memo(function MediaCard({
           )}
         </div>
 
+        {isTop10 && rank !== undefined && (
+          <div className="mb-1 flex items-center gap-1.5">
+            <span className="inline-flex items-center rounded-[2px] bg-[#e50914] px-1.5 py-0.5 text-[10px] font-extrabold tracking-wider text-white uppercase shadow">
+              TOP 10
+            </span>
+            <span className="text-xs font-bold text-white drop-shadow">
+              #{rank} in Movies Today
+            </span>
+          </div>
+        )}
+
         <p className="truncate text-sm font-bold text-white drop-shadow">
           {media.title}
         </p>
@@ -252,36 +271,75 @@ export const MediaCard = memo(function MediaCard({
       onClick={goToDetail}
       animate={
         inlineExpand
-          ? { width: expanded ? "clamp(380px, 28vw, 480px)" : "clamp(230px, 17.6vw, 310px)" }
+          ? {
+              width: isTop10
+                ? expanded
+                  ? "clamp(500px, 44vw, 680px)"
+                  : "clamp(240px, 22.2vw, 330px)"
+                : expanded
+                  ? "clamp(380px, 28vw, 480px)"
+                  : "clamp(230px, 17.6vw, 310px)",
+            }
           : undefined
       }
       transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
       style={
         isTop10 && rank !== undefined
-          ? { zIndex: expanded ? 30 : 20 - rank }
+          ? { zIndex: 20 - rank }
           : undefined
       }
       className={cn(
         "relative shrink-0 cursor-pointer select-none",
-        isTop10 ? "overflow-visible" : "overflow-hidden rounded-[4px] bg-[#181818] ring-1",
-        inlineExpand ? "h-[175px] sm:h-[195px] lg:h-[215px]" : "aspect-video w-full",
-        !isTop10 &&
-          (expanded
-            ? "z-20 ring-white/25 shadow-[0_12px_32px_rgba(0,0,0,0.85)]"
-            : "ring-white/[0.06]"),
+        isTop10
+          ? "overflow-visible"
+          : "overflow-hidden rounded-[4px] bg-[#181818] ring-1 ring-white/[0.06]",
+        inlineExpand
+          ? isTop10
+            ? "h-[380px] sm:h-[420px] lg:h-[460px]"
+            : "h-[175px] sm:h-[195px] lg:h-[215px]"
+          : "aspect-video w-full",
+        !isTop10 && expanded && "z-20",
         className
       )}
     >
       <div
         className={cn(
           "relative h-full w-full overflow-hidden rounded-[4px] bg-[#181818]",
-          isTop10 &&
-            (expanded
-              ? "ring-1 ring-white/25 shadow-[0_12px_32px_rgba(0,0,0,0.85)]"
-              : "ring-1 ring-white/[0.06]")
+          isTop10 && "ring-1 ring-white/[0.06]"
         )}
       >
-        {baseImageUrl ? (
+        {isTop10 && (portraitImageUrl || landscapeImageUrl) ? (
+          <>
+            {portraitImageUrl && (
+              <motion.img
+                src={portraitImageUrl}
+                alt={media.title}
+                loading="lazy"
+                initial={false}
+                animate={{
+                  opacity: expanded && landscapeImageUrl ? 0 : 1,
+                  scale: expanded ? 1.04 : 1,
+                }}
+                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                className="h-full w-full object-cover"
+              />
+            )}
+            {landscapeImageUrl && (
+              <motion.img
+                src={landscapeImageUrl}
+                alt={media.title}
+                loading="lazy"
+                initial={false}
+                animate={{
+                  opacity: expanded ? 1 : 0,
+                  scale: expanded ? 1 : 1.04,
+                }}
+                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+              />
+            )}
+          </>
+        ) : baseImageUrl ? (
           <img
             src={baseImageUrl}
             alt={media.title}
@@ -340,12 +398,12 @@ export const MediaCard = memo(function MediaCard({
       {isTop10 && rank !== undefined && (
         <motion.div
           aria-hidden="true"
-          animate={{ opacity: expanded ? 0 : 1, scale: expanded ? 0.9 : 1 }}
-          transition={{ duration: 0.2 }}
+          animate={{ opacity: expanded ? 0 : 1, scale: expanded ? 0.85 : 1 }}
+          transition={{ duration: 0.12 }}
           className="pointer-events-none absolute bottom-0.5 -left-8 z-20 flex items-end select-none sm:-left-9"
         >
           <span
-            className="text-[88px] leading-[0.74] font-black tracking-tighter sm:text-[104px] lg:text-[116px]"
+            className="text-[96px] leading-[0.74] font-black tracking-tighter sm:text-[116px] lg:text-[132px]"
             style={{
               fontFamily: "'Netflix Sans', sans-serif",
               color: "transparent",
