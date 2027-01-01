@@ -39,9 +39,24 @@ export function MediaCarousel({
         className
       )}
     >
-      <h2 className="mb-3.5 px-4 text-base leading-snug font-medium tracking-[0.015em] text-[#f0f0f0] sm:px-6 md:text-[22px] lg:px-[4%]">
-        {title}
-      </h2>
+      <div className="mb-3.5 flex items-center gap-3 px-4 sm:px-6 lg:px-[4%]">
+        <span
+          aria-hidden="true"
+          className="h-4 w-1 shrink-0 rounded-full bg-primary shadow-[0_0_10px_rgba(229,9,20,0.55)] sm:h-5"
+        />
+        <h2 className="shrink-0 text-base leading-snug font-semibold tracking-[0.015em] text-[#f0f0f0] md:text-[22px]">
+          {title}
+        </h2>
+        <Icon
+          name="chevron_right"
+          size={20}
+          className="-ml-1.5 shrink-0 -translate-x-1 text-primary opacity-0 transition-all duration-200 group-hover/rail:translate-x-0 group-hover/rail:opacity-100"
+        />
+        <div
+          aria-hidden="true"
+          className="h-px flex-1 bg-gradient-to-r from-white/12 via-white/5 to-transparent"
+        />
+      </div>
 
       <div className="relative">
         {/* Left full-height hover arrow */}
