@@ -148,6 +148,9 @@ export function PlayerControlsBar({
 
   const hasEpisodes = mediaType === "tv" && seasons.length > 0
   const remainingTime = Math.max(0, duration - currentTime)
+  const activeSubtitle = selectedSubUrl
+    ? subtitles.find((s) => s.url === selectedSubUrl)
+    : undefined
 
   return (
     <div
@@ -333,16 +336,27 @@ export function PlayerControlsBar({
             variant="ghost"
             size="icon"
             aria-label="Audio & Subtitles"
-            title="Audio & Subtitles"
+            aria-pressed={Boolean(selectedSubUrl)}
+            title={
+              activeSubtitle
+                ? `Audio & Subtitles (${activeSubtitle.language || activeSubtitle.lang})`
+                : "Audio & Subtitles (Off)"
+            }
             onClick={() => toggleMenu("audioSub")}
             className={cn(
-              "h-10 w-10 transition-transform hover:scale-115 hover:bg-transparent dark:hover:bg-transparent",
-              openMenu === "audioSub"
+              "relative h-10 w-10 transition-transform hover:scale-115 hover:bg-transparent dark:hover:bg-transparent",
+              openMenu === "audioSub" || selectedSubUrl
                 ? "text-white"
-                : "text-white/90 hover:text-white"
+                : "text-white/85 hover:text-white"
             )}
           >
-            <Icon name="subtitles" size={25} />
+            <Icon name="subtitles" filled={Boolean(selectedSubUrl)} size={27} />
+            {selectedSubUrl && (
+              <span
+                aria-hidden="true"
+                className="absolute bottom-1.5 left-1/2 h-[2.5px] w-4 -translate-x-1/2 rounded-full bg-primary shadow-[0_0_6px_rgba(229,9,20,0.8)]"
+              />
+            )}
           </Button>
 
           <Button
