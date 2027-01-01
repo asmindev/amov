@@ -129,8 +129,8 @@ export function MovieDetailPage({ mediaId, mediaType }: MovieDetailPageProps) {
 
       <div className="mx-auto max-w-[1440px] space-y-12 px-4 pt-2 sm:px-6 lg:px-[4%]">
         {/* 2-Column Synopsis & Metadata */}
-        <section className="grid grid-cols-1 gap-8 border-b border-border pb-10 md:grid-cols-3">
-          <div className="space-y-3 md:col-span-2">
+        <section className="flex flex-col gap-8 border-b border-border pb-10 md:flex-row md:items-start md:justify-between md:gap-12 lg:gap-16">
+          <div className="max-w-2xl flex-1 space-y-3">
             {detail.tagline && (
               <p className="text-sm font-medium tracking-[0.02em] text-muted-foreground italic">
                 “{detail.tagline}”
@@ -151,60 +151,62 @@ export function MovieDetailPage({ mediaId, mediaType }: MovieDetailPageProps) {
             )}
           </div>
 
-          <div className="space-y-2.5 text-sm leading-relaxed text-muted-foreground">
+          <dl className="w-full shrink-0 space-y-2.5 text-sm leading-relaxed md:w-[44%] lg:w-[42%]">
             {directors.length > 0 && (
-              <p>
-                <span className="text-zinc-500">
-                  {mediaType === "tv" ? "Creators: " : "Director: "}
-                </span>
-                <span className="text-zinc-200">{directors.join(", ")}</span>
-              </p>
+              <div className="grid grid-cols-[110px_1fr] items-baseline gap-x-3">
+                <dt className="text-zinc-500">
+                  {mediaType === "tv" ? "Creators" : "Director"}
+                </dt>
+                <dd className="min-w-0 text-zinc-200">
+                  {directors.join(", ")}
+                </dd>
+              </div>
             )}
             {cast.length > 0 && (
-              <p>
-                <span className="text-zinc-500">Cast: </span>
-                <span className="text-zinc-200">
+              <div className="grid grid-cols-[110px_1fr] items-baseline gap-x-3">
+                <dt className="text-zinc-500">Cast</dt>
+                <dd className="min-w-0 text-zinc-200">
                   {cast
                     .slice(0, 5)
                     .map((c) => c.name)
                     .join(", ")}
-                </span>
-              </p>
+                </dd>
+              </div>
             )}
             {genres.length > 0 && (
-              <p>
-                <span className="text-zinc-500">Genres: </span>
-                <span className="text-zinc-200">
+              <div className="grid grid-cols-[110px_1fr] items-baseline gap-x-3">
+                <dt className="text-zinc-500">Genres</dt>
+                <dd className="min-w-0 text-zinc-200">
                   {genres.map((g) => g.name).join(", ")}
-                </span>
-              </p>
+                </dd>
+              </div>
             )}
             {studios.length > 0 && (
-              <p>
-                <span className="text-zinc-500">
-                  {mediaType === "tv" ? "Network: " : "Studios: "}
-                </span>
-                <span className="text-zinc-200">{studios.join(", ")}</span>
-              </p>
+              <div className="grid grid-cols-[110px_1fr] items-baseline gap-x-3">
+                <dt className="text-zinc-500">
+                  {mediaType === "tv" ? "Network" : "Studios"}
+                </dt>
+                <dd className="min-w-0 text-zinc-200">{studios.join(", ")}</dd>
+              </div>
             )}
             {keywords.length > 0 && (
-              <p>
-                <span className="text-zinc-500">
-                  {mediaType === "tv" ? "This show is: " : "This movie is: "}
-                </span>
-                <span className="text-zinc-200">{keywords.join(", ")}</span>
-              </p>
+              <div className="grid grid-cols-[110px_1fr] items-baseline gap-x-3">
+                <dt className="text-zinc-500">
+                  {mediaType === "tv" ? "This show is" : "This movie is"}
+                </dt>
+                <dd className="min-w-0 text-zinc-200">{keywords.join(", ")}</dd>
+              </div>
             )}
             {statusLabel && (
-              <p>
-                <span className="text-zinc-500">Status: </span>
-                <span className="text-zinc-200">
+              <div className="grid grid-cols-[110px_1fr] items-baseline gap-x-3">
+                <dt className="text-zinc-500">Status</dt>
+                <dd className="min-w-0 text-zinc-200">
                   {statusLabel}
                   {voteCountLabel ? ` · ${voteCountLabel} votes` : ""}
-                </span>
-              </p>
+                </dd>
+              </div>
             )}
-          </div>
+          </dl>
         </section>
 
         {/* Mobile Tabs (TV Only) */}
