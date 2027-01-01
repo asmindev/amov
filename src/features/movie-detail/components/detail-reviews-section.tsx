@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 
 interface ReviewItem {
@@ -16,6 +17,7 @@ interface DetailReviewsSectionProps {
 }
 
 export function DetailReviewsSection({ reviews }: DetailReviewsSectionProps) {
+  const { t } = useTranslation()
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({})
 
   if (reviews.length === 0) return null
@@ -26,7 +28,7 @@ export function DetailReviewsSection({ reviews }: DetailReviewsSectionProps) {
   return (
     <section>
       <h2 className="mb-4 text-xl font-medium tracking-[0.015em] text-white">
-        Reviews
+        {t("detail.reviews")}
       </h2>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {reviews.map((rev) => {

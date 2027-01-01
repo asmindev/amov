@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import { MediaCard } from "@/design-system/components/media-card"
 import { MediaCarousel } from "@/design-system/components/media-carousel"
 import type { WatchProgressRecord } from "@/domain/types/player.types"
@@ -11,10 +12,11 @@ export function HomeContinueWatching({
   items,
   onRemoveProgress,
 }: HomeContinueWatchingProps) {
+  const { t } = useTranslation()
   if (items.length === 0) return null
 
   return (
-    <MediaCarousel title="Continue Watching">
+    <MediaCarousel title={t("home.continueWatching")}>
       {items.map(([key, rec]) => {
         const ratio = rec.duration > 0 ? rec.currentTime / rec.duration : 0.1
         const media = {

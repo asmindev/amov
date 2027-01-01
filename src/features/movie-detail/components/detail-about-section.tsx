@@ -1,4 +1,5 @@
 import type { ReactNode } from "react"
+import { useTranslation } from "react-i18next"
 import type {
   MediaType,
   TmdbCastMember,
@@ -53,15 +54,18 @@ export function DetailAboutSection({
   homepageUrl,
   maturity,
 }: DetailAboutSectionProps) {
+  const { t } = useTranslation()
   return (
     <section className="border-t border-border pt-8 pb-4">
       <h2 className="mb-5 text-xl font-medium tracking-[0.015em] text-white">
-        About <span className="font-bold">{title}</span>
+        {t("detail.aboutTitle", { title })}
       </h2>
       <div className="grid grid-cols-1 gap-x-12 gap-y-3 text-sm leading-relaxed md:grid-cols-2">
         <dl className="space-y-3">
           {directors.length > 0 && (
-            <AboutRow label={mediaType === "tv" ? "Creators" : "Director"}>
+            <AboutRow
+              label={mediaType === "tv" ? t("detail.creator") : t("detail.director")}
+            >
               {directors.join(", ")}
             </AboutRow>
           )}
@@ -69,12 +73,12 @@ export function DetailAboutSection({
             <AboutRow label="Writers">{writers.join(", ")}</AboutRow>
           )}
           {cast.length > 0 && (
-            <AboutRow label="Cast">
+            <AboutRow label={t("detail.cast")}>
               {cast.map((c) => c.name).join(", ")}
             </AboutRow>
           )}
           {genres.length > 0 && (
-            <AboutRow label="Genres">
+            <AboutRow label={t("detail.genres")}>
               {genres.map((g) => g.name).join(", ")}
             </AboutRow>
           )}
@@ -82,28 +86,30 @@ export function DetailAboutSection({
 
         <dl className="space-y-3">
           {studios.length > 0 && (
-            <AboutRow label={mediaType === "tv" ? "Network" : "Studios"}>
+            <AboutRow
+              label={mediaType === "tv" ? t("detail.networks") : t("detail.studios")}
+            >
               {studios.join(", ")}
             </AboutRow>
           )}
           {languages.length > 0 && (
-            <AboutRow label="Audio Languages">{languages.join(", ")}</AboutRow>
+            <AboutRow label={t("detail.languages")}>{languages.join(", ")}</AboutRow>
           )}
           {(statusLabel || countryLabel || formattedReleaseDate) && (
-            <AboutRow label="Release Info">
+            <AboutRow label={t("detail.status")}>
               {[formattedReleaseDate, statusLabel, countryLabel]
                 .filter(Boolean)
                 .join(" · ")}
             </AboutRow>
           )}
           {originalTitle && (
-            <AboutRow label="Original Title">{originalTitle}</AboutRow>
+            <AboutRow label={t("detail.originalTitle")}>{originalTitle}</AboutRow>
           )}
           {(budgetLabel || revenueLabel) && (
             <AboutRow label="Box Office">
               {[
-                budgetLabel ? `Budget ${budgetLabel}` : null,
-                revenueLabel ? `Gross ${revenueLabel}` : null,
+                budgetLabel ? `${t("detail.budget")} ${budgetLabel}` : null,
+                revenueLabel ? `${t("detail.revenue")} ${revenueLabel}` : null,
               ]
                 .filter(Boolean)
                 .join(" · ")}
@@ -114,7 +120,7 @@ export function DetailAboutSection({
               {maturity}
             </span>
             <span className="text-zinc-300">
-              Recommended for ages {maturity}
+              {t("detail.maturityLabel", { maturity })}
             </span>
           </AboutRow>
           {(imdbUrl || homepageUrl) && (

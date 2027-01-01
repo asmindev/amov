@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router"
+import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/core/utils"
 import { Icon } from "@/design-system/components/icon"
@@ -19,6 +20,7 @@ interface MovieDetailPageProps {
 }
 
 export function MovieDetailPage({ mediaId, mediaType }: MovieDetailPageProps) {
+  const { t } = useTranslation()
   const {
     detail,
     isLoading,
@@ -223,7 +225,7 @@ export function MovieDetailPage({ mediaId, mediaType }: MovieDetailPageProps) {
                   : "border-transparent text-muted-foreground"
               )}
             >
-              Episodes
+              {t("detail.episodes")}
             </Button>
             <Button
               type="button"
@@ -236,7 +238,7 @@ export function MovieDetailPage({ mediaId, mediaType }: MovieDetailPageProps) {
                   : "border-transparent text-muted-foreground"
               )}
             >
-              More Like This
+              {t("detail.moreLikeThis")}
             </Button>
           </div>
         )}

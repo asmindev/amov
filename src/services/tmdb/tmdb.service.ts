@@ -1,6 +1,9 @@
 import { TMDB_ENDPOINTS } from "@/core/config/api.config"
 import { APP_CONFIG } from "@/core/config/app.config"
+import { STORAGE_KEYS } from "@/core/constants/storage-keys"
 import { tmdbGet } from "@/core/http/http-client"
+import { typedStorage } from "@/core/storage/typed-storage"
+import { toTmdbLang } from "@/i18n"
 import {
   tmdbGenreSchema,
   tmdbMediaDetailSchema,
@@ -165,12 +168,21 @@ export const tmdbService = {
       path,
       {
         append_to_response:
-          "credits,videos,images,keywords,reviews,recommendations,similar,external_ids",
+          "credits,videos,images,keywords,reviews,recommendations,similar,external_ids,translations",
         include_image_language: "en,id,null",
       },
       signal
     )
-    return tmdbMediaDetailSchema.parse(raw)
+    const parsed = tmdbMediaDetailSchema.parse(raw)
+    if (!parsed.overview) {
+      const enOverview = parsed.translations?.translations?.find(
+        (t) => t.iso_639_1 === "en"
+      )?.data?.overview
+      if (enOverview) {
+        return { ...parsed, overview: enOverview }
+      }
+    }
+    return parsed
   },
 
   async getEnglishTitle(
@@ -200,7 +212,33 @@ export const tmdbService = {
       undefined,
       signal
     )
-    return tmdbSeasonDetailSchema.parse(raw)
+    const parsed = tmdbSeasonDetailSchema.parse(raw)
+    const lang = toTmdbLang(
+      typedStorage.getString(STORAGE_KEYS.appLanguage, APP_CONFIG.defaultLanguage)
+    )
+    if (lang === "id-ID" && parsed.episodes.some((ep) => !ep.overview)) {
+      try {
+        const enRaw = await tmdbGet<unknown>(
+          TMDB_ENDPOINTS.tv.season(String(tvId), seasonNumber),
+          { language: "en-US" },
+          signal
+        )
+        const enParsed = tmdbSeasonDetailSchema.parse(enRaw)
+        const enByNumber = new Map(
+          enParsed.episodes.map((ep) => [ep.episode_number, ep.overview])
+        )
+        return {
+          ...parsed,
+          episodes: parsed.episodes.map((ep) => ({
+            ...ep,
+            overview: ep.overview || enByNumber.get(ep.episode_number) || "",
+          })),
+        }
+      } catch {
+        return parsed
+      }
+    }
+    return parsed
   },
 
   async getVideos(

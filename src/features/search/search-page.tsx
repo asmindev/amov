@@ -1,8 +1,10 @@
+import { useTranslation } from "react-i18next"
 import { SearchResultsGrid } from "./components/search-results-grid"
 import { SearchToolbar } from "./components/search-toolbar"
 import { useSearchPage, type SearchPageParams } from "./hooks/use-search-page"
 
 export function SearchPage(params: SearchPageParams) {
+  const { t } = useTranslation()
   const {
     typeFilter,
     country,
@@ -43,23 +45,27 @@ export function SearchPage(params: SearchPageParams) {
         <h1 className="text-lg font-medium tracking-[0.01em] text-muted-foreground sm:text-2xl">
           {isSearchingText ? (
             <>
-              Explore titles related to:{" "}
+              {t("search.resultsFor")}{" "}
               <span className="font-bold text-foreground">
                 &ldquo;{debouncedQuery}&rdquo;
               </span>
             </>
           ) : hasDiscoverFilters ? (
             <span className="font-medium text-foreground">
-              Filtered {typeFilter === "tv" ? "TV Shows" : "Movies"}
+              {typeFilter === "tv" ? t("search.typeSeries") : t("search.typeMovies")}
             </span>
           ) : typeFilter === "tv" ? (
             <span className="font-medium text-foreground">
-              Trending TV Shows
+              {t("home.popularSeries")}
             </span>
           ) : typeFilter === "movie" ? (
-            <span className="font-medium text-foreground">Trending Movies</span>
+            <span className="font-medium text-foreground">
+              {t("home.trendingNow")}
+            </span>
           ) : (
-            <span className="font-medium text-foreground">Top Searches</span>
+            <span className="font-medium text-foreground">
+              {t("search.browseCatalog")}
+            </span>
           )}
         </h1>
 

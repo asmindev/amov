@@ -174,6 +174,25 @@ export const tmdbMediaDetailSchema = tmdbMediaItemSchema.extend({
     })
     .nullable()
     .optional(),
+  translations: z
+    .object({
+      translations: z
+        .array(
+          z.object({
+            iso_639_1: z.string(),
+            iso_3166_1: z.string().optional(),
+            data: z
+              .object({
+                title: z.string().optional(),
+                name: z.string().optional(),
+                overview: z.string().optional(),
+              })
+              .optional(),
+          })
+        )
+        .default([]),
+    })
+    .optional(),
 })
 
 export const tmdbSeasonDetailSchema = z.object({

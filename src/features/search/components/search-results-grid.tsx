@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router"
+import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Icon } from "@/design-system/components/icon"
@@ -23,6 +24,7 @@ export function SearchResultsGrid({
   showTopSearchesList,
   onResetAll,
 }: SearchResultsGridProps) {
+  const { t } = useTranslation()
   if (isLoading) {
     return (
       <div className="grid grid-cols-3 gap-2.5 md:grid-cols-3 md:gap-4 lg:grid-cols-4 lg:gap-5">
@@ -40,25 +42,19 @@ export function SearchResultsGrid({
     return (
       <div className="flex min-h-[45vh] flex-col items-center justify-center gap-4 text-center">
         <div className="space-y-2 text-sm text-muted-foreground sm:text-base">
-          <p>
+          <p className="font-medium text-foreground">{t("search.noResults")}</p>
+          <p className="text-xs sm:text-sm">
             {isSearchingText ? (
               <>
-                Your search for{" "}
+                {t("search.resultsFor")}{" "}
                 <span className="font-medium text-foreground">
                   &ldquo;{debouncedQuery}&rdquo;
-                </span>{" "}
-                did not have any matches.
+                </span>
+                {" — "}
               </>
-            ) : (
-              "No titles match the selected filters."
-            )}
+            ) : null}
+            {t("search.noResultsHint")}
           </p>
-          <p className="text-xs sm:text-sm">Suggestions:</p>
-          <ul className="space-y-1 text-xs sm:text-sm">
-            <li>Try different keywords or clear some filters</li>
-            <li>Switch between Movies and TV Shows</li>
-            <li>Try another country, genre, or year</li>
-          </ul>
         </div>
         <Button
           type="button"
@@ -66,7 +62,7 @@ export function SearchResultsGrid({
           onClick={onResetAll}
           className="mt-1 rounded-[4px] px-4 py-2 text-xs font-medium sm:text-sm"
         >
-          Reset All Filters
+          {t("search.resetFilters")}
         </Button>
       </div>
     )

@@ -1,10 +1,13 @@
 import { Link, useLocation } from "@tanstack/react-router"
+import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/core/utils"
 import { Icon } from "@/design-system/components/icon"
+import { LanguageSwitcher } from "@/shared/components/language-switcher"
 import { useNavbar } from "./use-navbar"
 
 export function TopNavbar() {
+  const { t } = useTranslation()
   const location = useLocation()
   const {
     scrolled,
@@ -48,27 +51,27 @@ export function TopNavbar() {
                   : "text-[#e5e5e5] hover:text-[#b3b3b3]"
               )}
             >
-              Home
+              {t("nav.home")}
             </Link>
             <Link
               to="/search"
               search={{ type: "tv" }}
               className="text-sm text-[#e5e5e5] transition-colors hover:text-[#b3b3b3]"
             >
-              TV Shows
+              {t("nav.series")}
             </Link>
             <Link
               to="/search"
               search={{ type: "movie" }}
               className="text-sm text-[#e5e5e5] transition-colors hover:text-[#b3b3b3]"
             >
-              Movies
+              {t("nav.movies")}
             </Link>
           </nav>
         </div>
 
-        {/* Right: Inline Expandable Search + Profile */}
-        <div className="flex items-center gap-4">
+        {/* Right: Inline Expandable Search + Language Switcher + Profile */}
+        <div className="flex items-center gap-3 sm:gap-4">
           <div
             className={cn(
               "hidden items-center transition-all duration-200 md:flex",
@@ -81,7 +84,7 @@ export function TopNavbar() {
               type="button"
               variant="ghost"
               size="icon-sm"
-              aria-label="Search"
+              aria-label={t("nav.search")}
               onClick={openSearch}
               className="text-foreground hover:bg-transparent"
             >
@@ -94,7 +97,7 @@ export function TopNavbar() {
                   value={searchText}
                   onChange={(e) => handleSearchChange(e.target.value)}
                   onBlur={handleSearchBlur}
-                  placeholder="Titles, people, genres"
+                  placeholder={t("nav.searchPlaceholder")}
                   className="ml-2 w-full bg-transparent text-xs text-white placeholder-zinc-400 outline-none"
                 />
                 {searchText && (
@@ -102,7 +105,7 @@ export function TopNavbar() {
                     type="button"
                     variant="ghost"
                     size="icon-xs"
-                    aria-label="Clear search"
+                    aria-label={t("nav.clearSearch")}
                     onClick={() => handleSearchChange("")}
                     className="ml-1 text-muted-foreground hover:text-foreground"
                   >
@@ -113,12 +116,14 @@ export function TopNavbar() {
             )}
           </div>
 
+          <LanguageSwitcher />
+
           {user ? (
             <Button
               type="button"
               size="icon"
               onClick={() => void signOut()}
-              title={user.email ?? "Sign out"}
+              title={user.email ?? t("common.signOut")}
               className="h-8 w-8 rounded-[4px] bg-primary text-xs font-bold text-primary-foreground hover:bg-primary/90"
             >
               {(user.email?.[0] || "U").toUpperCase()}
@@ -130,7 +135,7 @@ export function TopNavbar() {
               onClick={() => setAuthModalOpen(true, "signin")}
               className="h-8 rounded-[4px] bg-primary px-3.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90"
             >
-              Sign In
+              {t("common.signIn")}
             </Button>
           )}
         </div>

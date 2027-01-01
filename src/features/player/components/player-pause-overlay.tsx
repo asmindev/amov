@@ -1,4 +1,5 @@
 import { motion } from "motion/react"
+import { useTranslation } from "react-i18next"
 import { formatRating } from "@/core/utils"
 import type { MediaType } from "@/domain/types/media.types"
 
@@ -35,6 +36,7 @@ export function PlayerPauseOverlay({
   episode,
   episodeTitle,
 }: PlayerPauseOverlayProps) {
+  const { t } = useTranslation()
   const hasMetadata =
     rating > 0 ||
     Boolean(year) ||
@@ -55,7 +57,7 @@ export function PlayerPauseOverlay({
     >
       <div className="max-w-xl space-y-3">
         <p className="text-xs font-medium tracking-[0.18em] text-zinc-400 uppercase">
-          Paused · {mediaType === "tv" ? "Series" : "Movie"}
+          {t("player.paused")} · {mediaType === "tv" ? t("common.series") : t("common.movie")}
         </p>
 
         {logoUrl ? (

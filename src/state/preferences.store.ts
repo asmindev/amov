@@ -3,6 +3,8 @@ import { APP_CONFIG } from "@/core/config/app.config"
 import { PLAYER_CONFIG } from "@/core/config/player.config"
 import { STORAGE_KEYS } from "@/core/constants/storage-keys"
 import { typedStorage } from "@/core/storage/typed-storage"
+import i18n, { toI18nLang } from "@/i18n"
+import { queryClient } from "@/lib/query-client"
 
 interface PreferencesState {
   language: string
@@ -28,9 +30,8 @@ interface PreferencesState {
 }
 
 export const usePreferencesStore = create<PreferencesState>((set) => ({
-  language: typedStorage.getString(
-    STORAGE_KEYS.appLanguage,
-    APP_CONFIG.defaultLanguage
+  language: toI18nLang(
+    typedStorage.getString(STORAGE_KEYS.appLanguage, APP_CONFIG.defaultLanguage)
   ),
   preferredProvider: typedStorage.getString(
     STORAGE_KEYS.preferredProvider,
@@ -67,8 +68,11 @@ export const usePreferencesStore = create<PreferencesState>((set) => ({
     ) !== "false",
 
   setLanguage: (language) => {
-    typedStorage.setString(STORAGE_KEYS.appLanguage, language)
-    set({ language })
+    const normalized = toI18nLang(language)
+    typedStorage.setString(STORAGE_KEYS.appLanguage, normalized)
+    void i18n.changeLanguage(normalized)
+    set({ language: normalized })
+    void queryClient.invalidateQueries({ queryKey: ["tmdb"] })
   },
   setPreferredProvider: (preferredProvider) => {
     typedStorage.setString(STORAGE_KEYS.preferredProvider, preferredProvider)

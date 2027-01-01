@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router"
+import { useTranslation } from "react-i18next"
 import {
   Select,
   SelectContent,
@@ -33,11 +34,12 @@ export function DetailEpisodesSection({
   visibleOnMobile,
   fallbackImageUrl,
 }: DetailEpisodesSectionProps) {
+  const { t } = useTranslation()
   return (
     <section className={cn(!visibleOnMobile && "hidden md:block")}>
       <div className="mb-5 flex items-center justify-between">
         <h2 className="text-xl font-medium tracking-[0.015em] text-white">
-          Episodes
+          {t("detail.episodes")}
         </h2>
         <Select
           value={String(selectedSeason)}
@@ -46,12 +48,14 @@ export function DetailEpisodesSection({
           }}
         >
           <SelectTrigger className="h-9 min-w-[130px] rounded-[4px] border-border bg-popover px-3.5 text-sm font-medium text-foreground hover:border-foreground/40 dark:bg-popover">
-            <SelectValue>Season {selectedSeason}</SelectValue>
+            <SelectValue>
+              {t("common.season")} {selectedSeason}
+            </SelectValue>
           </SelectTrigger>
           <SelectContent className="border-border bg-popover text-popover-foreground">
             {seasons.map((s) => (
               <SelectItem key={s.id} value={String(s.season_number)}>
-                Season {s.season_number}
+                {t("common.season")} {s.season_number}
               </SelectItem>
             ))}
           </SelectContent>
@@ -122,7 +126,7 @@ export function DetailEpisodesSection({
                     </p>
                   ) : ep.air_date ? (
                     <p className="mt-1.5 text-xs text-zinc-500 sm:text-sm">
-                      Air date: {ep.air_date}
+                      {t("detail.airDate")}: {ep.air_date}
                     </p>
                   ) : null}
                 </div>

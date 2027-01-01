@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import { MediaCard } from "@/design-system/components/media-card"
 import { MediaCarousel } from "@/design-system/components/media-carousel"
 import { HomeContinueWatching } from "./components/home-continue-watching"
@@ -6,6 +7,7 @@ import { HomeMediaRail } from "./components/home-media-rail"
 import { useHomePage } from "./hooks/use-home-page"
 
 export function HomePage() {
+  const { t } = useTranslation()
   const {
     activeHero,
     heroLogoUrl,
@@ -42,7 +44,7 @@ export function HomePage() {
         />
 
         <MediaCarousel
-          title="Top 10 Movies Today"
+          title={t("home.top10Movies")}
           isLoading={isPopularLoading}
         >
           {top10Movies.map((media, idx) => (
@@ -56,7 +58,7 @@ export function HomePage() {
         </MediaCarousel>
 
         <HomeMediaRail
-          title="Trending Now"
+          title={t("home.trendingNow")}
           items={trendingMovies}
           mediaType="movie"
           isLoading={isTrendingMoviesLoading}
@@ -64,28 +66,28 @@ export function HomePage() {
         />
 
         <HomeMediaRail
-          title="Popular Series"
+          title={t("home.popularSeries")}
           items={trendingTv}
           mediaType="tv"
           isLoading={isTrendingTvLoading}
         />
 
         <HomeMediaRail
-          title="Popular on amov"
+          title={t("home.popularOnAmov")}
           items={popularMovies}
           mediaType="movie"
           isLoading={isPopularLoading}
         />
 
         <HomeMediaRail
-          title="Critically Acclaimed"
+          title={t("home.criticallyAcclaimed")}
           items={topRated}
           mediaType="movie"
           isLoading={isTopRatedLoading}
         />
 
         <HomeMediaRail
-          title="Action & Adventure"
+          title={t("home.actionAdventure")}
           items={actionMovies}
           mediaType="movie"
           isLoading={isActionMoviesLoading}

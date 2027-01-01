@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router"
+import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/core/utils"
 import { Icon } from "@/design-system/components/icon"
@@ -30,12 +31,13 @@ export function DetailMoreLikeThis({
   isInWatchlist,
   onToggleWatchlist,
 }: DetailMoreLikeThisProps) {
+  const { t } = useTranslation()
   if (items.length === 0) return null
 
   return (
     <section className={cn(!visibleOnMobile && "hidden md:block")}>
       <h2 className="mb-5 text-xl font-medium tracking-[0.015em] text-white">
-        More Like This
+        {t("detail.moreLikeThis")}
       </h2>
 
       {/* Mobile 3-col portrait grid */}

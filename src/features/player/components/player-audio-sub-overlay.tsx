@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
@@ -28,15 +29,15 @@ interface PlayerAudioSubOverlayProps {
 }
 
 const SIZE_OPTIONS = [
-  { label: "Small", value: 32 },
-  { label: "Medium", value: 42 },
-  { label: "Large", value: 56 },
+  { labelKey: "player.sizeSmall", value: 32 },
+  { labelKey: "player.sizeMedium", value: 42 },
+  { labelKey: "player.sizeLarge", value: 56 },
 ] as const
 
 const BG_OPTIONS = [
-  { label: "None", value: "transparent" },
-  { label: "Soft", value: "rgba(0, 0, 0, 0.45)" },
-  { label: "Dark", value: "rgba(0, 0, 0, 0.78)" },
+  { labelKey: "player.bgNone", value: "transparent" },
+  { labelKey: "player.bgSoft", value: "rgba(0, 0, 0, 0.45)" },
+  { labelKey: "player.bgDark", value: "rgba(0, 0, 0, 0.78)" },
 ] as const
 
 function getSubtitleGroupName(sub: StreamSubtitle): string {
@@ -87,6 +88,7 @@ export function PlayerAudioSubOverlay({
   onResetSubtitleStyle,
   onClose,
 }: PlayerAudioSubOverlayProps) {
+  const { t } = useTranslation()
   const [activeTab, setActiveTab] = useState<"tracks" | "style">("tracks")
   const [subQuery, setSubQuery] = useState("")
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>(
@@ -128,7 +130,7 @@ export function PlayerAudioSubOverlay({
         <div className="flex items-center gap-2">
           <Icon name="subtitles" filled size={19} className="text-primary" />
           <span className="text-sm font-semibold tracking-[0.01em] text-white">
-            Audio &amp; Subtitles
+            {t("player.audioAndSubtitles")}
           </span>
         </div>
 
@@ -146,7 +148,7 @@ export function PlayerAudioSubOverlay({
                   : "text-zinc-400 hover:bg-transparent hover:text-white"
               )}
             >
-              Tracks
+              {t("player.tracks")}
             </Button>
             <Button
               type="button"
@@ -160,7 +162,7 @@ export function PlayerAudioSubOverlay({
                   : "text-zinc-400 hover:bg-transparent hover:text-white"
               )}
             >
-              Sync &amp; Style
+              {t("player.syncAndStyle")}
             </Button>
           </div>
 
@@ -188,7 +190,7 @@ export function PlayerAudioSubOverlay({
           {audioTracks.length > 0 && (
             <div className="p-3.5">
               <p className="mb-2.5 px-1.5 text-[11px] font-semibold tracking-[0.1em] text-zinc-400 uppercase">
-                Audio
+                {t("player.audio")}
               </p>
               <div className="max-h-64 space-y-0.5 overflow-y-auto pr-1">
                 {audioTracks.map((t) => {
@@ -225,7 +227,7 @@ export function PlayerAudioSubOverlay({
           <div className="min-w-0 p-3.5">
             <div className="mb-2.5 flex items-center justify-between gap-2 px-1">
               <p className="text-[11px] font-semibold tracking-[0.1em] text-zinc-400 uppercase">
-                Subtitles
+                {t("player.subtitles")}
                 <span className="ml-1.5 text-zinc-500">
                   ({subtitles.length})
                 </span>
@@ -247,7 +249,9 @@ export function PlayerAudioSubOverlay({
                   size={13}
                   className={cn(isFetchingExternalSubs && "animate-spin")}
                 />
-                {isFetchingExternalSubs ? "Fetching..." : "Fetch External"}
+                {isFetchingExternalSubs
+                  ? t("player.fetching")
+                  : t("player.fetchExternal")}
               </Button>
             </div>
 
@@ -261,7 +265,7 @@ export function PlayerAudioSubOverlay({
               <Input
                 value={subQuery}
                 onChange={(e) => setSubQuery(e.target.value)}
-                placeholder="Search country or language..."
+                placeholder={t("player.searchSubPlaceholder")}
                 className="h-8 rounded-[5px] border-white/10 bg-white/6 pr-7 pl-8 text-xs text-white placeholder:text-zinc-500 focus-visible:border-white/30 focus-visible:ring-0 dark:bg-white/6"
               />
               {subQuery && (
@@ -291,7 +295,7 @@ export function PlayerAudioSubOverlay({
                     : "text-zinc-300 hover:bg-white/8 hover:text-white"
                 )}
               >
-                <span>Off</span>
+                <span>{t("common.off")}</span>
                 {!selectedSubUrl && (
                   <Icon name="check" size={15} className="text-primary" />
                 )}
@@ -301,7 +305,7 @@ export function PlayerAudioSubOverlay({
 
               {groupedSubtitles.length === 0 ? (
                 <p className="py-5 text-center text-xs text-zinc-500">
-                  No matching subtitles.
+                  {t("player.noMatchingSubtitles")}
                 </p>
               ) : (
                 groupedSubtitles.map(([groupName, items]) => {
@@ -393,16 +397,18 @@ export function PlayerAudioSubOverlay({
               }}
               className="rounded px-2 py-0.5 leading-snug text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]"
             >
-              Sample subtitle appearance
+              {t("player.sampleSubtitle")}
             </span>
           </div>
 
           {/* Timing Sync */}
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-xs font-medium text-white">Timing Sync</p>
+              <p className="text-xs font-medium text-white">
+                {t("player.timingSync")}
+              </p>
               <p className="text-[11px] text-zinc-400">
-                Adjust subtitle delay
+                {t("player.adjustDelay")}
               </p>
             </div>
             <div className="flex items-center gap-1 rounded-[5px] bg-white/8 p-0.5">
@@ -442,7 +448,9 @@ export function PlayerAudioSubOverlay({
 
           {/* Text Size */}
           <div className="space-y-1.5">
-            <p className="text-xs font-medium text-white">Text Size</p>
+            <p className="text-xs font-medium text-white">
+              {t("player.textSize")}
+            </p>
             <div className="grid grid-cols-3 gap-2">
               {SIZE_OPTIONS.map((opt) => (
                 <Button
@@ -458,7 +466,7 @@ export function PlayerAudioSubOverlay({
                       : "border-white/10 bg-white/6 text-zinc-300 hover:bg-white/12 hover:text-white"
                   )}
                 >
-                  {opt.label}
+                  {t(opt.labelKey)}
                 </Button>
               ))}
             </div>
@@ -466,11 +474,13 @@ export function PlayerAudioSubOverlay({
 
           {/* Background */}
           <div className="space-y-1.5">
-            <p className="text-xs font-medium text-white">Background</p>
+            <p className="text-xs font-medium text-white">
+              {t("player.background")}
+            </p>
             <div className="grid grid-cols-3 gap-2">
               {BG_OPTIONS.map((opt) => (
                 <Button
-                  key={opt.label}
+                  key={opt.labelKey}
                   type="button"
                   variant="ghost"
                   size="xs"
@@ -482,7 +492,7 @@ export function PlayerAudioSubOverlay({
                       : "border-white/10 bg-white/6 text-zinc-300 hover:bg-white/12 hover:text-white"
                   )}
                 >
-                  {opt.label}
+                  {t(opt.labelKey)}
                 </Button>
               ))}
             </div>
@@ -497,9 +507,11 @@ export function PlayerAudioSubOverlay({
                 onCheckedChange={onChangeSubBold}
               />
               <div>
-                <p className="text-xs font-medium text-white">Bold Text</p>
+                <p className="text-xs font-medium text-white">
+                  {t("player.boldText")}
+                </p>
                 <p className="text-[11px] text-zinc-400">
-                  Heavier font weight
+                  {t("player.heavierWeight")}
                 </p>
               </div>
             </div>
@@ -512,7 +524,7 @@ export function PlayerAudioSubOverlay({
               className="h-7 gap-1 rounded-[4px] px-2 text-xs text-zinc-400 hover:bg-white/10 hover:text-white"
             >
               <Icon name="restart_alt" size={15} />
-              Reset
+              {t("common.reset")}
             </Button>
           </div>
         </div>

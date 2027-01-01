@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import { Icon } from "@/design-system/components/icon"
 import { getTmdbImageUrl } from "@/domain/helpers/tmdb-image"
 import type { TmdbCastMember } from "@/domain/types/media.types"
@@ -7,12 +8,13 @@ interface DetailCastSectionProps {
 }
 
 export function DetailCastSection({ cast }: DetailCastSectionProps) {
+  const { t } = useTranslation()
   if (cast.length === 0) return null
 
   return (
     <section>
       <h2 className="mb-4 text-xl font-medium tracking-[0.015em] text-white">
-        Cast
+        {t("detail.cast")}
       </h2>
       <div className="no-scrollbar flex gap-3.5 overflow-x-auto pb-2">
         {cast.map((member) => {

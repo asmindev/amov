@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router"
+import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Icon } from "@/design-system/components/icon"
@@ -23,6 +24,7 @@ export function HomeHero({
   isSaved,
   onToggleWatchlist,
 }: HomeHeroProps) {
+  const { t } = useTranslation()
   const heroBackdrop = activeHero
     ? getTmdbImageUrl(activeHero.backdropPath, "original")
     : null
@@ -84,7 +86,7 @@ export function HomeHero({
                   className="inline-flex h-11 items-center gap-2 rounded-[4px] bg-white px-6 text-base font-bold text-black transition hover:bg-white/80"
                 >
                   <Icon name="play_arrow" filled size={26} />
-                  Play
+                  {t("common.play")}
                 </Link>
 
                 <Link
@@ -94,7 +96,7 @@ export function HomeHero({
                   className="inline-flex h-11 items-center gap-2 rounded-[4px] bg-[#6d6d6e]/70 px-6 text-base font-bold text-white backdrop-blur-sm transition hover:bg-[#6d6d6e]/50"
                 >
                   <Icon name="info" size={22} />
-                  More Info
+                  {t("common.moreInfo")}
                 </Link>
               </div>
             </div>
@@ -142,7 +144,7 @@ export function HomeHero({
                 </h1>
               )}
               <p className="mt-1.5 text-xs tracking-[0.02em] text-zinc-300">
-                {activeHero.mediaType === "tv" ? "Series" : "Movie"}
+                {activeHero.mediaType === "tv" ? t("common.series") : t("common.movie")}
                 {activeHero.year ? ` · ${activeHero.year}` : ""}
                 {activeHero.rating > 0 && (
                   <>
@@ -164,7 +166,7 @@ export function HomeHero({
                   className="inline-flex h-10 items-center justify-center gap-1.5 rounded-[4px] bg-white text-sm font-bold text-black"
                 >
                   <Icon name="play_arrow" filled size={22} />
-                  Play
+                  {t("common.play")}
                 </Link>
                 <Button
                   type="button"

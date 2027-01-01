@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { Icon } from "@/design-system/components/icon"
 import type { PlayerError } from "@/domain/types/player.types"
@@ -19,6 +20,7 @@ export function PlayerStatusOverlay({
   onRetry,
   onBack,
 }: PlayerStatusOverlayProps) {
+  const { t } = useTranslation()
   if (streamError) {
     return (
       <div className="absolute inset-0 z-40 flex flex-col items-center justify-center gap-3.5 bg-background/95 px-6 text-center backdrop-blur-sm">
@@ -38,14 +40,14 @@ export function PlayerStatusOverlay({
             onClick={onBack}
             className="h-10 rounded-[4px] px-5 text-sm font-medium"
           >
-            Back
+            {t("common.back")}
           </Button>
           <Button
             type="button"
             onClick={onRetry}
             className="h-10 rounded-[4px] bg-primary px-6 text-sm font-medium text-primary-foreground hover:bg-primary/90"
           >
-            Try Again
+            {t("player.tryAgain")}
           </Button>
         </div>
       </div>
@@ -58,8 +60,8 @@ export function PlayerStatusOverlay({
         <div className="h-11 w-11 animate-spin rounded-full border-2 border-white/20 border-t-primary" />
         <p className="text-xs font-medium tracking-[0.12em] text-zinc-200 uppercase">
           {sourcesLoading
-            ? `Connecting to ${activeProvider}...`
-            : "Buffering..."}
+            ? t("player.connectingTo", { provider: activeProvider })
+            : t("player.buffering")}
         </p>
       </div>
     )

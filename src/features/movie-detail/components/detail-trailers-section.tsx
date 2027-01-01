@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import { Icon } from "@/design-system/components/icon"
 import type { TmdbVideo } from "@/domain/types/media.types"
 
@@ -10,12 +11,13 @@ export function DetailTrailersSection({
   videos,
   onSelectVideo,
 }: DetailTrailersSectionProps) {
+  const { t } = useTranslation()
   if (videos.length === 0) return null
 
   return (
     <section>
       <h2 className="mb-4 text-xl font-medium tracking-[0.015em] text-white">
-        Trailers &amp; More
+        {t("detail.trailersAndMore")}
       </h2>
       <div className="no-scrollbar flex gap-4 overflow-x-auto pb-2">
         {videos.map((video) => (

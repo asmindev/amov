@@ -1,14 +1,16 @@
 import { Link, useLocation } from "@tanstack/react-router"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/core/utils"
 import { Icon } from "@/design-system/components/icon"
 
 export function MobileBottomNav() {
+  const { t } = useTranslation()
   const location = useLocation()
 
   const tabs = [
-    { to: "/", label: "Home", icon: "home", search: {} },
-    { to: "/search", label: "Search", icon: "search", search: {} },
-    { to: "/search", label: "Movies", icon: "movie", search: { type: "movie" as const } },
+    { id: "home", to: "/", label: t("nav.home"), icon: "home", search: {} },
+    { id: "search", to: "/search", label: t("nav.search"), icon: "search", search: {} },
+    { id: "movies", to: "/search", label: t("nav.movies"), icon: "movie", search: { type: "movie" as const } },
   ] as const
 
   return (
@@ -18,7 +20,7 @@ export function MobileBottomNav() {
     >
       <div className="mx-auto flex h-14 max-w-md items-center justify-around px-4">
         {tabs.map((tab) => {
-          const isSearchMovie = tab.label === "Movies"
+          const isSearchMovie = tab.id === "movies"
           const active = isSearchMovie
             ? location.pathname === "/search" &&
               location.searchStr.includes("type=movie")
@@ -29,7 +31,7 @@ export function MobileBottomNav() {
 
           return (
             <Link
-              key={tab.label}
+              key={tab.id}
               to={tab.to}
               search={tab.search}
               className={cn(

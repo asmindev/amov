@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
@@ -52,6 +53,7 @@ export function SearchToolbar({
   onUpdateParams,
   onResetAll,
 }: SearchToolbarProps) {
+  const { t } = useTranslation()
   return (
     <>
       {/* Search Bar */}
@@ -65,7 +67,7 @@ export function SearchToolbar({
           <Input
             value={query}
             onChange={(e) => onUpdateParams({ q: e.target.value })}
-            placeholder="Titles, people, genres..."
+            placeholder={t("nav.searchPlaceholder")}
             className="h-12 rounded-[6px] border-border bg-secondary pr-11 pl-11 text-sm tracking-[0.01em] text-foreground placeholder:text-muted-foreground focus-visible:border-foreground/40 focus-visible:ring-0 sm:text-base dark:bg-secondary"
           />
           {query && (
@@ -73,7 +75,7 @@ export function SearchToolbar({
               type="button"
               variant="ghost"
               size="icon-sm"
-              aria-label="Clear search"
+              aria-label={t("nav.clearSearch")}
               onClick={() => onUpdateParams({ q: "" })}
               className="absolute right-2 rounded-full text-muted-foreground hover:text-foreground"
             >
@@ -86,14 +88,14 @@ export function SearchToolbar({
       {/* Filter Toolbar */}
       <div className="mb-7 flex flex-col gap-4 border-y border-border py-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap items-center gap-2">
-          {(["all", "movie", "tv"] as const).map((t) => {
-            const isActive = typeFilter === t
+          {(["all", "movie", "tv"] as const).map((itemType) => {
+            const isActive = typeFilter === itemType
             return (
               <Button
-                key={t}
+                key={itemType}
                 type="button"
                 variant={isActive ? "default" : "secondary"}
-                onClick={() => onUpdateParams({ type: t, genres: [] })}
+                onClick={() => onUpdateParams({ type: itemType, genres: [] })}
                 className={cn(
                   "h-9 rounded-[4px] px-4 text-xs font-medium tracking-[0.015em] sm:text-sm",
                   isActive
@@ -101,7 +103,11 @@ export function SearchToolbar({
                     : "border border-border bg-popover text-muted-foreground hover:bg-accent hover:text-foreground"
                 )}
               >
-                {t === "all" ? "All" : t === "movie" ? "Movies" : "TV Shows"}
+                {itemType === "all"
+                  ? t("search.typeAll")
+                  : itemType === "movie"
+                    ? t("search.typeMovies")
+                    : t("search.typeSeries")}
               </Button>
             )
           })}
@@ -116,7 +122,7 @@ export function SearchToolbar({
             }
             active={Boolean(country)}
             options={[
-              { value: "all", label: "All Countries" },
+              { value: "all", label: t("search.allCountries") },
               ...DISCOVER_COUNTRIES.map((c) => ({
                 value: c.code,
                 label: c.label,
@@ -138,7 +144,7 @@ export function SearchToolbar({
             }
             active={Boolean(year)}
             options={[
-              { value: "all", label: "All Years" },
+              { value: "all", label: t("search.allYears") },
               ...YEAR_OPTIONS.map((y) => ({ value: y, label: y })),
             ]}
           />
@@ -153,7 +159,7 @@ export function SearchToolbar({
             }
             active={providerId !== null}
             options={[
-              { value: "all", label: "All Providers" },
+              { value: "all", label: t("search.allProviders") },
               ...STREAM_PROVIDERS.map((p) => ({
                 value: String(p.id),
                 label: p.name,
@@ -168,7 +174,14 @@ export function SearchToolbar({
             active={sortBy !== "popularity.desc"}
             options={DISCOVER_SORT_OPTIONS.map((s) => ({
               value: s.value,
-              label: s.label,
+              label:
+                s.value === "popularity.desc"
+                  ? t("search.sortPopular")
+                  : s.value === "vote_average.desc"
+                    ? t("search.sortTopRated")
+                    : s.value === "primary_release_date.desc"
+                      ? t("search.sortNewest")
+                      : s.label,
             }))}
           />
 
@@ -180,7 +193,7 @@ export function SearchToolbar({
               className="h-9 rounded-[4px] px-3 text-xs font-medium text-muted-foreground hover:text-foreground sm:text-sm"
             >
               <Icon name="restart_alt" size={17} />
-              Reset
+              {t("common.reset")}
             </Button>
           )}
         </div>

@@ -53,7 +53,8 @@ export function useSearchPage({
   const year = initialYear
 
   useEffect(() => {
-    const t = setTimeout(() => setDebouncedQuery(initialQuery.trim()), 250)
+    const trimmed = initialQuery.trim()
+    const t = setTimeout(() => setDebouncedQuery(trimmed), trimmed ? 1000 : 0)
     return () => clearTimeout(t)
   }, [initialQuery])
 

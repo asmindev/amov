@@ -3,6 +3,7 @@ import { APP_CONFIG } from "@/core/config/app.config"
 import { STORAGE_KEYS } from "@/core/constants/storage-keys"
 import { AppError } from "@/core/errors/app-error"
 import { typedStorage } from "@/core/storage/typed-storage"
+import { toTmdbLang } from "@/i18n"
 
 export interface HttpRequestOptions {
   method?: "GET" | "POST" | "PUT" | "DELETE"
@@ -89,9 +90,8 @@ export async function tmdbGet<T>(
     : `${API_CONFIG.tmdbBaseUrl}/`
   const cleanPath = path.startsWith("/") ? path.slice(1) : path
   const url = new URL(cleanPath, base)
-  const lang = typedStorage.getString(
-    STORAGE_KEYS.appLanguage,
-    APP_CONFIG.defaultLanguage
+  const lang = toTmdbLang(
+    typedStorage.getString(STORAGE_KEYS.appLanguage, APP_CONFIG.defaultLanguage)
   )
 
   return httpJson<T>(url.toString(), {

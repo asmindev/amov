@@ -11,6 +11,7 @@ export interface FetchSourcesParams {
   tmdbId: string
   mediaType: "movie" | "tv"
   title: string
+  originalTitle?: string
   provider: string
   year?: string
   imdbId?: string
@@ -45,6 +46,7 @@ export const decryptorService = {
           tmdbId: params.tmdbId,
           mediaType: params.mediaType,
           title: params.title,
+          originalTitle: params.originalTitle,
           provider: params.provider,
           year: params.year,
           imdbId: params.imdbId,

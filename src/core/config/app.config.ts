@@ -6,5 +6,5 @@ export const APP_CONFIG = {
   netflixProviderId: "8",
   watchRegion: "ID",
   defaultSortBy: "popularity.desc",
-  defaultLanguage: "id-ID",
+  defaultLanguage: "en",
 } as const

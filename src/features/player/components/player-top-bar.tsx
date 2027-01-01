@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/core/utils"
 import { Icon } from "@/design-system/components/icon"
@@ -28,6 +29,7 @@ export function PlayerTopBar({
   onToggleProviderMenu,
   onSelectProvider,
 }: PlayerTopBarProps) {
+  const { t } = useTranslation()
   return (
     <div
       className={cn(
@@ -77,7 +79,7 @@ export function PlayerTopBar({
         {openMenu === "provider" && (
           <div className="absolute right-0 mt-2 w-56 rounded-[6px] border border-border bg-popover/95 p-1.5 shadow-2xl backdrop-blur-xl">
             <p className="px-2.5 py-1.5 text-[11px] font-medium tracking-[0.08em] text-muted-foreground uppercase">
-              Sources ({providers.length})
+              {t("player.sources")} ({providers.length})
             </p>
             <div className="max-h-72 space-y-0.5 overflow-y-auto pr-1">
               {providers.map((p, idx) => {

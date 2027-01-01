@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import {
   Popover,
@@ -18,6 +19,7 @@ export function GenreMultiSelect({
   selectedIds,
   onChange,
 }: GenreMultiSelectProps) {
+  const { t } = useTranslation()
   const toggleGenre = (id: number) => {
     if (selectedIds.includes(id)) {
       onChange(selectedIds.filter((g) => g !== id))
@@ -32,7 +34,7 @@ export function GenreMultiSelect({
 
   const label =
     selectedNames.length === 0
-      ? "All Genres"
+      ? t("search.allGenres")
       : selectedNames.length === 1
         ? selectedNames[0]
         : `${selectedNames[0]} +${selectedNames.length - 1}`

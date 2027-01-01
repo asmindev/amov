@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { PLAYER_CONFIG } from "@/core/config/player.config"
 import { getMaturityLabel } from "@/domain/helpers/media-badges"
+import { resolveApiTitles } from "@/domain/helpers/title-latin"
 import { pickTmdbLogoUrl } from "@/domain/helpers/tmdb-image"
 import type { MediaType } from "@/domain/types/media.types"
 import type { AudioTrackItem, PlayerError } from "@/domain/types/player.types"
@@ -87,6 +88,8 @@ export function usePlayerController({
 
   const detail = detailQuery.data
   const title = detail?.title || detail?.name || "Loading..."
+  const { englishTitle: apiEnglishTitle, originalTitle: apiOriginalTitle } =
+    useMemo(() => resolveApiTitles(detail), [detail])
   const year = (detail?.release_date || detail?.first_air_date || "").slice(0, 4)
   const imdbId = detail?.imdb_id || detail?.external_ids?.imdb_id || ""
 
@@ -108,7 +111,8 @@ export function usePlayerController({
     ...decryptorQueries.sources({
       tmdbId: id,
       mediaType,
-      title,
+      title: apiEnglishTitle || title,
+      originalTitle: apiOriginalTitle || apiEnglishTitle || title,
       provider: activeProvider,
       year,
       imdbId,
@@ -128,7 +132,14 @@ export function usePlayerController({
     queryKey: ["subsource", id, imdbId, year, season, episode],
     queryFn: ({ signal }) =>
       subtitleService.searchSubsource(
-        { tmdbId: id, imdbId, title, year, season, episode },
+        {
+          tmdbId: id,
+          imdbId,
+          title: apiEnglishTitle || title,
+          year,
+          season,
+          episode,
+        },
         signal
       ),
     enabled: canFetchSubsource,

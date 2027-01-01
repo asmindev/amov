@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router"
+import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { cn, formatRating, formatRuntime, formatYear } from "@/core/utils"
 import { Icon } from "@/design-system/components/icon"
@@ -45,6 +46,7 @@ export function DetailHero({
   onToggleLike,
   onOpenTrailer,
 }: DetailHeroProps) {
+  const { t } = useTranslation()
   return (
     <>
       {/* ── DESKTOP CINEMATIC FULL-BLEED HERO ── */}
@@ -65,7 +67,7 @@ export function DetailHero({
               <span className="inline-flex h-5 w-5 items-center justify-center rounded-[2px] bg-[#e50914] text-[11px] font-black text-white">
                 A
               </span>
-              <span>{mediaType === "tv" ? "Series" : "Film"}</span>
+              <span>{mediaType === "tv" ? t("common.series") : t("common.film")}</span>
             </div>
 
             {logoUrl ? (
@@ -81,7 +83,7 @@ export function DetailHero({
             )}
 
             <div className="flex flex-wrap items-center gap-2.5 text-sm font-medium tracking-[0.01em]">
-              <span className="text-[#46d369]">{matchPct}% Match</span>
+              <span className="text-[#46d369]">{matchPct}% {t("common.match")}</span>
               {releaseDate && (
                 <span className="text-zinc-200">{formatYear(releaseDate)}</span>
               )}
@@ -90,7 +92,7 @@ export function DetailHero({
               </span>
               {mediaType === "tv" && seasonCount > 0 ? (
                 <span className="text-zinc-200">
-                  {seasonCount} {seasonCount === 1 ? "Season" : "Seasons"}
+                  {seasonCount} {seasonCount === 1 ? t("common.season") : t("common.seasons")}
                 </span>
               ) : (
                 runtime && (
@@ -119,7 +121,7 @@ export function DetailHero({
                 className="inline-flex h-11 items-center gap-2 rounded-[4px] bg-white px-7 text-base font-bold text-black transition hover:bg-white/85"
               >
                 <Icon name="play_arrow" filled size={26} />
-                Play
+                {t("common.play")}
               </Link>
 
               {hasTrailer && (
@@ -130,7 +132,7 @@ export function DetailHero({
                   className="h-11 rounded-[4px] bg-secondary/80 px-6 text-base font-medium text-foreground backdrop-blur-sm hover:bg-secondary/60"
                 >
                   <Icon name="smart_display" size={22} />
-                  Trailer
+                  {t("common.trailer")}
                 </Button>
               )}
 
@@ -186,7 +188,7 @@ export function DetailHero({
               <span className="inline-flex h-4 w-4 items-center justify-center rounded-[2px] bg-[#e50914] text-[10px] font-black text-white">
                 A
               </span>
-              <span>{mediaType === "tv" ? "Series" : "Film"}</span>
+              <span>{mediaType === "tv" ? t("common.series") : t("common.film")}</span>
             </div>
             {logoUrl ? (
               <img
@@ -200,7 +202,7 @@ export function DetailHero({
               </h1>
             )}
             <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
-              <span className="text-[#46d369]">{matchPct}% Match</span>
+              <span className="text-[#46d369]">{matchPct}% {t("common.match")}</span>
               {releaseDate && (
                 <span className="text-zinc-300">{formatYear(releaseDate)}</span>
               )}
@@ -222,7 +224,7 @@ export function DetailHero({
             className="flex h-11 w-full items-center justify-center gap-2 rounded-[4px] bg-white text-sm font-bold text-black"
           >
             <Icon name="play_arrow" filled size={24} />
-            Play
+            {t("common.play")}
           </Link>
 
           <div className="grid grid-cols-2 gap-2.5">
@@ -233,7 +235,7 @@ export function DetailHero({
               className="h-10 rounded-[4px] bg-secondary text-sm font-medium text-foreground"
             >
               <Icon name={isSaved ? "check" : "add"} size={20} />
-              {isSaved ? "In My List" : "My List"}
+              {isSaved ? t("detail.inWatchlist") : t("detail.addToWatchlist")}
             </Button>
 
             {hasTrailer ? (
@@ -244,7 +246,7 @@ export function DetailHero({
                 className="h-10 rounded-[4px] bg-secondary text-sm font-medium text-foreground"
               >
                 <Icon name="smart_display" size={20} />
-                Trailer
+                {t("common.trailer")}
               </Button>
             ) : (
               <Button
