@@ -23,7 +23,6 @@ export const LandscapeMediaCard = memo(function LandscapeMediaCard({
     landscapeImageUrl,
     ratingNum,
     matchPct,
-    quality,
     maturity,
     genreLabels,
     handleMouseEnter,
@@ -98,7 +97,6 @@ export const LandscapeMediaCard = memo(function LandscapeMediaCard({
           liked={liked}
           matchPct={matchPct}
           maturity={maturity}
-          quality={quality}
           ratingNum={ratingNum}
           genreLabels={genreLabels}
           onGoToDetail={goToDetail}

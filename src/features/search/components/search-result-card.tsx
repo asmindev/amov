@@ -26,7 +26,6 @@ export const SearchResultCard = memo(function SearchResultCard({
     landscapeImageUrl,
     ratingNum,
     matchPct,
-    quality,
     maturity,
     genreLabels,
     handleMouseEnter,
@@ -223,9 +222,6 @@ export const SearchResultCard = memo(function SearchResultCard({
               {media.year && (
                 <span className="text-muted-foreground">{media.year}</span>
               )}
-              <span className="rounded-[2px] border border-white/35 px-1 py-px text-[9px] text-zinc-300">
-                {quality}
-              </span>
               {ratingNum > 0 && (
                 <span className="text-muted-foreground">
                   ★ {formatRating(ratingNum)}

@@ -15,7 +15,6 @@ interface DetailHeroProps {
   seasonCount: number
   selectedSeason: number
   matchPct: number
-  quality: string
   maturity: string
   hasTrailer: boolean
   isSaved: boolean
@@ -36,7 +35,6 @@ export function DetailHero({
   seasonCount,
   selectedSeason,
   matchPct,
-  quality,
   maturity,
   hasTrailer,
   isSaved,
@@ -89,9 +87,6 @@ export function DetailHero({
                   <span className="text-zinc-200">{formatRuntime(runtime)}</span>
                 )
               )}
-              <span className="rounded-[2px] border border-white/40 px-1.5 py-px text-xs tracking-[0.03em] text-zinc-200">
-                {quality}
-              </span>
               {detail.vote_average > 0 && (
                 <span className="text-zinc-200">
                   ★ {formatRating(detail.vote_average)}
@@ -196,9 +191,6 @@ export function DetailHero({
               {runtime && (
                 <span className="text-zinc-300">{formatRuntime(runtime)}</span>
               )}
-              <span className="rounded-[2px] border border-zinc-500 px-1.5 py-px text-[10px] text-zinc-200">
-                {quality}
-              </span>
             </div>
           </div>
         </div>

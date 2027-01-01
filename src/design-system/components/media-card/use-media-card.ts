@@ -4,7 +4,6 @@ import { TMDB_GENRE_NAMES } from "@/core/constants/media.constants"
 import {
   getMatchPercentage,
   getMaturityLabel,
-  getQualityLabel,
 } from "@/domain/helpers/media-badges"
 import { getTmdbImageUrl } from "@/domain/helpers/tmdb-image"
 import type { NormalizedMedia } from "@/domain/types/media.types"
@@ -42,7 +41,6 @@ export function useMediaCard(media: NormalizedMedia, interactive = true) {
 
   const ratingNum = media.rating ?? 0
   const matchPct = getMatchPercentage(ratingNum)
-  const quality = getQualityLabel(media.popularity, media.releaseDate)
   const maturity = getMaturityLabel(false)
   const genreLabels = media.genreIds
     .map((id) => TMDB_GENRE_NAMES[id])
@@ -104,7 +102,6 @@ export function useMediaCard(media: NormalizedMedia, interactive = true) {
     landscapeImageUrl,
     ratingNum,
     matchPct,
-    quality,
     maturity,
     genreLabels,
     handleMouseEnter,

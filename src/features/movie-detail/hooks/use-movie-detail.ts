@@ -3,7 +3,6 @@ import { useQuery } from "@tanstack/react-query"
 import {
   getMatchPercentage,
   getMaturityLabel,
-  getQualityLabel,
 } from "@/domain/helpers/media-badges"
 import { getTmdbImageUrl } from "@/domain/helpers/tmdb-image"
 import type { MediaType } from "@/domain/types/media.types"
@@ -65,7 +64,6 @@ export function useMovieDetail(mediaId: string, mediaType: MediaType) {
   )
   const runtime = detail.runtime ?? detail.episode_run_time?.[0] ?? null
   const matchPct = getMatchPercentage(detail.vote_average)
-  const quality = getQualityLabel(detail.popularity, releaseDate)
   const maturity = getMaturityLabel(detail.adult)
   const cast = detail.credits?.cast?.slice(0, 12) ?? []
   const genres = detail.genres ?? []
@@ -104,7 +102,6 @@ export function useMovieDetail(mediaId: string, mediaType: MediaType) {
       posterUrl,
       runtime,
       matchPct,
-      quality,
       maturity,
       cast,
       genres,

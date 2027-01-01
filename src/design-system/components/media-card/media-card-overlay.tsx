@@ -13,7 +13,6 @@ interface MediaCardExpandedOverlayProps {
   liked: boolean
   matchPct: number
   maturity: string
-  quality: string
   ratingNum: number
   genreLabels: string[]
   onGoToDetail: () => void
@@ -32,7 +31,6 @@ export function MediaCardExpandedOverlay({
   liked,
   matchPct,
   maturity,
-  quality,
   ratingNum,
   genreLabels,
   onGoToDetail,
@@ -186,14 +184,6 @@ export function MediaCardExpandedOverlay({
             {maturity}
           </span>
           {media.year && <span className="text-zinc-300">{media.year}</span>}
-          <span
-            className={cn(
-              "rounded-[2px] border border-white/40 px-1.5 py-px tracking-[0.03em] text-zinc-200",
-              isTop10 ? "text-xs" : "text-[10px]"
-            )}
-          >
-            {quality}
-          </span>
           {ratingNum > 0 && (
             <span className="text-zinc-300">★ {formatRating(ratingNum)}</span>
           )}

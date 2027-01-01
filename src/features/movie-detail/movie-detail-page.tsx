@@ -67,7 +67,6 @@ export function MovieDetailPage({ mediaId, mediaType }: MovieDetailPageProps) {
     posterUrl,
     runtime,
     matchPct,
-    quality,
     maturity,
     cast,
     genres,
@@ -89,7 +88,6 @@ export function MovieDetailPage({ mediaId, mediaType }: MovieDetailPageProps) {
         seasonCount={seasons.length}
         selectedSeason={selectedSeason}
         matchPct={matchPct}
-        quality={quality}
         maturity={maturity}
         hasTrailer={Boolean(trailer)}
         isSaved={isSaved}
@@ -142,10 +140,6 @@ export function MovieDetailPage({ mediaId, mediaType }: MovieDetailPageProps) {
                 </span>
               </p>
             )}
-            <p>
-              <span className="text-zinc-500">Quality: </span>
-              <span className="text-zinc-200">{quality}</span>
-            </p>
           </div>
         </section>
 

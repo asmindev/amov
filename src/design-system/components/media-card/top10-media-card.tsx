@@ -23,7 +23,6 @@ export const Top10MediaCard = memo(function Top10MediaCard({
     landscapeImageUrl,
     ratingNum,
     matchPct,
-    quality,
     maturity,
     genreLabels,
     handleMouseEnter,
@@ -127,7 +126,6 @@ export const Top10MediaCard = memo(function Top10MediaCard({
             liked={liked}
             matchPct={matchPct}
             maturity={maturity}
-            quality={quality}
             ratingNum={ratingNum}
             genreLabels={genreLabels}
             onGoToDetail={goToDetail}
