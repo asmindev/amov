@@ -190,6 +190,7 @@ export function PlayerPage({ mediaType, id, season, episode }: PlayerPageProps) 
 
       <PlayerTopBar
         visible={uiVisible}
+        title={title}
         providers={providers}
         providerIdx={providerIdx}
         activeProvider={activeProvider}

@@ -5,6 +5,7 @@ import type { PlayerMenu } from "../hooks/use-player-controller"
 
 interface PlayerTopBarProps {
   visible: boolean
+  title: string
   providers: string[]
   providerIdx: number
   activeProvider: string
@@ -17,6 +18,7 @@ interface PlayerTopBarProps {
 
 export function PlayerTopBar({
   visible,
+  title,
   providers,
   providerIdx,
   activeProvider,
@@ -36,13 +38,19 @@ export function PlayerTopBar({
       <Button
         type="button"
         variant="ghost"
-        size="icon"
-        aria-label="Back"
-        title="Back"
+        aria-label={`Back from ${title}`}
+        title={`Back to ${title}`}
         onClick={onBack}
-        className="h-11 w-11 rounded-full text-white/90 transition-transform hover:scale-110 hover:bg-transparent hover:text-white dark:hover:bg-transparent"
+        className="group h-11 max-w-[65vw] gap-2.5 rounded-full px-2 text-white/90 hover:bg-transparent hover:text-white dark:hover:bg-transparent"
       >
-        <Icon name="arrow_back" size={32} />
+        <Icon
+          name="arrow_back"
+          size={30}
+          className="transition-transform group-hover:scale-110"
+        />
+        <span className="truncate text-sm font-semibold tracking-[0.01em] sm:text-base">
+          {title}
+        </span>
       </Button>
 
       <div className="relative shrink-0">
