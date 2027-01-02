@@ -1,4 +1,5 @@
 import type { z } from "zod"
+import { isLatinScript } from "@/domain/helpers/title-latin"
 import type {
   tmdbCastMemberSchema,
   tmdbEpisodeSchema,
@@ -48,11 +49,19 @@ export function normalizeMediaItem(
         ? "tv"
         : fallbackType
   const releaseDate = item.release_date || item.first_air_date || ""
+  const rawOriginal = (item.original_title || item.original_name || "").trim()
+  const localizedTitle = (item.title || item.name || "").trim()
+  const displayTitle = isLatinScript(rawOriginal)
+    ? rawOriginal
+    : isLatinScript(localizedTitle)
+      ? localizedTitle
+      : rawOriginal || localizedTitle || "Untitled"
+
   return {
     id: item.id,
     mediaType,
-    title: item.title || item.name || "Untitled",
-    originalTitle: item.original_title || item.original_name || item.title || item.name || "Untitled",
+    title: displayTitle,
+    originalTitle: rawOriginal || displayTitle,
     overview: item.overview || "",
     posterPath: item.poster_path ?? null,
     backdropPath: item.backdrop_path ?? null,

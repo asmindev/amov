@@ -20,7 +20,7 @@ import type {
   TmdbVideo,
 } from "@/domain/types/media.types"
 import { z } from "zod"
-import { isLatinScript } from "@/domain/helpers/title-latin"
+import { isLatinScript, resolveDisplayTitle } from "@/domain/helpers/title-latin"
 import { pickTmdbLogoUrl } from "@/domain/helpers/tmdb-image"
 
 const genreListResponseSchema = z.object({
@@ -60,14 +60,12 @@ async function fetchPaginatedWithLatinFallback(
 ): Promise<TmdbPaginated> {
   const raw = await tmdbGet<unknown>(path, params, signal)
   const parsed = tmdbPaginatedSchema.parse(raw)
-  const lang = toTmdbLang(
-    typedStorage.getString(STORAGE_KEYS.appLanguage, APP_CONFIG.defaultLanguage)
-  )
   const hasNonLatinTitle = parsed.results.some((item) => {
-    const t = item.title || item.name
-    return Boolean(t) && !isLatinScript(t)
+    const orig = item.original_title || item.original_name
+    const title = item.title || item.name
+    return Boolean(orig) && !isLatinScript(orig) && !isLatinScript(title)
   })
-  if (lang !== "id-ID" || !hasNonLatinTitle) {
+  if (!hasNonLatinTitle) {
     return parsed
   }
 
@@ -217,7 +215,7 @@ export const tmdbService = {
       path,
       {
         append_to_response:
-          "credits,videos,images,keywords,reviews,recommendations,similar,external_ids,translations",
+          "credits,videos,images,keywords,reviews,recommendations,similar,external_ids,translations,alternative_titles",
         include_image_language: "en,id,null",
       },
       signal
@@ -226,13 +224,12 @@ export const tmdbService = {
     const enData = parsed.translations?.translations?.find(
       (t) => t.iso_639_1 === "en"
     )?.data
-    const currentTitle = parsed.title || parsed.name
-    const needsLatinTitle = Boolean(currentTitle) && !isLatinScript(currentTitle)
+    const preferredTitle = resolveDisplayTitle(parsed)
 
     return {
       ...parsed,
-      ...(needsLatinTitle && enData?.title ? { title: enData.title } : {}),
-      ...(needsLatinTitle && enData?.name ? { name: enData.name } : {}),
+      ...(parsed.title !== undefined ? { title: preferredTitle } : {}),
+      ...(parsed.name !== undefined ? { name: preferredTitle } : {}),
       overview: parsed.overview || enData?.overview || "",
     }
   },
