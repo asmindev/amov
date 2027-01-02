@@ -21,18 +21,14 @@ export interface FetchSourcesParams {
 
 export const decryptorService = {
   async getProviders(signal?: AbortSignal): Promise<string[]> {
-    try {
-      const raw = await httpJson<unknown>(
-        `${API_CONFIG.decryptorBaseUrl}/providers`,
-        { timeoutMs: 8_000, signal }
-      )
-      const parsed = decryptorProvidersResponseSchema.parse(raw)
-      return parsed.providers.length > 0
-        ? parsed.providers
-        : [...PLAYER_CONFIG.defaultProviders]
-    } catch {
-      return [...PLAYER_CONFIG.defaultProviders]
-    }
+    const raw = await httpJson<unknown>(
+      `${API_CONFIG.decryptorBaseUrl}/providers`,
+      { timeoutMs: 8_000, signal }
+    )
+    const parsed = decryptorProvidersResponseSchema.parse(raw)
+    return parsed.providers.length > 0
+      ? parsed.providers
+      : [...PLAYER_CONFIG.defaultProviders]
   },
 
   async getSources(
