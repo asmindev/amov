@@ -13,7 +13,8 @@ export const decryptorQueries = {
     queryOptions({
       queryKey: decryptorKeys.providers(),
       queryFn: ({ signal }) => decryptorService.getProviders(signal),
-      staleTime: 1000 * 60 * 30,
+      staleTime: 0,
+      gcTime: 0,
     }),
 
   sources: (params: FetchSourcesParams) =>

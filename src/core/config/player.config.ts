@@ -1,14 +1,4 @@
 export const PLAYER_CONFIG = {
-  defaultProviders: [
-    "VidSrc",
-    "Moviebox",
-    "LK21",
-    "Light",
-    "Lisbon",
-    "Nebula",
-    "Orion",
-    "NetMirror",
-  ] as readonly string[],
   hls: {
     enableWorker: true,
     startFragPrefetch: true,

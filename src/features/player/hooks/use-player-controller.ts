@@ -73,7 +73,7 @@ export function usePlayerController({
   const detailQuery = useQuery(tmdbQueries.detail(mediaType, id))
   const providersQuery = useQuery(decryptorQueries.providers())
   const providers = useMemo(
-    () => providersQuery.data ?? [...PLAYER_CONFIG.defaultProviders],
+    () => providersQuery.data ?? [],
     [providersQuery.data]
   )
 
@@ -83,7 +83,7 @@ export function usePlayerController({
       ? manualProvider
       : providers.includes(preferredProvider)
         ? preferredProvider
-        : providers[0]
+        : (providers[0] ?? "")
   const providerIdx = Math.max(0, providers.indexOf(activeProvider))
 
   const detail = detailQuery.data
@@ -119,7 +119,7 @@ export function usePlayerController({
       seasonId: season,
       episodeId: episode,
     }),
-    enabled: Boolean(detail),
+    enabled: Boolean(detail) && Boolean(activeProvider),
   })
 
   const canFetchSubsource =
@@ -480,7 +480,7 @@ export function usePlayerController({
     providerIdx,
     activeProvider,
     sources,
-    sourcesLoading: sourcesQuery.isLoading,
+    sourcesLoading: providersQuery.isLoading || sourcesQuery.isLoading,
     activeSource,
     qualityIdx,
     subtitles,

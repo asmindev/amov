@@ -35,7 +35,7 @@ export const usePreferencesStore = create<PreferencesState>((set) => ({
   ),
   preferredProvider: typedStorage.getString(
     STORAGE_KEYS.preferredProvider,
-    PLAYER_CONFIG.defaultProviders[0]
+    ""
   ),
   subSize: typedStorage.getNumber(
     STORAGE_KEYS.subSize,

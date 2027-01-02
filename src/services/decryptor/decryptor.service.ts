@@ -1,5 +1,4 @@
 import { API_CONFIG } from "@/core/config/api.config"
-import { PLAYER_CONFIG } from "@/core/config/player.config"
 import { httpJson } from "@/core/http/http-client"
 import {
   decryptorProvidersResponseSchema,
@@ -26,9 +25,7 @@ export const decryptorService = {
       { timeoutMs: 8_000, signal }
     )
     const parsed = decryptorProvidersResponseSchema.parse(raw)
-    return parsed.providers.length > 0
-      ? parsed.providers
-      : [...PLAYER_CONFIG.defaultProviders]
+    return parsed.providers
   },
 
   async getSources(
